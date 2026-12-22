@@ -1,0 +1,27 @@
+{
+  "game_name": "免疫星轨：最后的微光 Immuno-Rail",
+  "version": "2.0.0",
+  "action_gauge_distance": 10000,
+  "min_speed": 1,
+  "max_speed": 999,
+  "initial_sp": 3,
+  "max_sp": 5,
+  "min_sp": 0,
+  "def_formula_constant": 200,
+  "break_delay_pct": 0.25,
+  "break_damage_multiplier": 1.35,
+  "break_vulnerable_bonus": 0.25,
+  "hit_energy_gain": 10,
+  "followup_energy_gain": 10,
+  "kill_energy_gain": 10,
+  "max_chain_depth": 10,
+  "max_turns_safety_limit": 120,
+  "default_seed": 20280101,
+  "elements": {
+    "lytic": { "name": "溶解", "color": "#38bdf8", "icon": "⚡" },
+    "inflammatory": { "name": "炎症", "color": "#fb7185", "icon": "🔥" },
+    "phago": { "name": "吞噬", "color": "#f59e0b", "icon": "🛡️" },
+    "antibody": { "name": "抗体", "color": "#34d399", "icon": "🧬" },
+    "toxin": { "name": "毒素", "color": "#a855f7", "icon": "☣️" }
+  }
+}

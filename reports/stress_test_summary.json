@@ -1,0 +1,144 @@
+{
+  "version": "3.0.0",
+  "total_simulated_battles": 3800,
+  "elapsed_seconds": 7.93,
+  "total_invariant_violations": 0,
+  "act3_policy_batches": [
+    {
+      "chapter_id": "act3",
+      "policy": "smart",
+      "runs": 500,
+      "win_rate_pct": 100.0,
+      "statuses": {
+        "victory": 500
+      },
+      "avg_turns": 41.06,
+      "p95_turns": 49.0,
+      "avg_breaks": 3.32,
+      "avg_followups": 6.05,
+      "avg_counters": 0.32,
+      "boss_phase2_rate_pct": 100.0,
+      "invariant_violations": 0
+    },
+    {
+      "chapter_id": "act3",
+      "policy": "aggressive_dps",
+      "runs": 500,
+      "win_rate_pct": 99.0,
+      "statuses": {
+        "victory": 495,
+        "defeat": 5
+      },
+      "avg_turns": 47.04,
+      "p95_turns": 55.0,
+      "avg_breaks": 3.7,
+      "avg_followups": 6.54,
+      "avg_counters": 1.05,
+      "boss_phase2_rate_pct": 100.0,
+      "invariant_violations": 0
+    },
+    {
+      "chapter_id": "act3",
+      "policy": "random_fuzz",
+      "runs": 500,
+      "win_rate_pct": 97.2,
+      "statuses": {
+        "defeat": 13,
+        "victory": 486,
+        "draw_limit": 1
+      },
+      "avg_turns": 48.06,
+      "p95_turns": 61.0,
+      "avg_breaks": 3.39,
+      "avg_followups": 6.07,
+      "avg_counters": 1.25,
+      "boss_phase2_rate_pct": 99.2,
+      "invariant_violations": 0
+    },
+    {
+      "chapter_id": "act3",
+      "policy": "pure_basic",
+      "runs": 500,
+      "win_rate_pct": 0.0,
+      "statuses": {
+        "defeat": 500
+      },
+      "avg_turns": 25.18,
+      "p95_turns": 28.0,
+      "avg_breaks": 0.99,
+      "avg_followups": 1.05,
+      "avg_counters": 0.0,
+      "boss_phase2_rate_pct": 0.0,
+      "invariant_violations": 0
+    }
+  ],
+  "chapter_progression": {
+    "no_bless": [
+      {
+        "chapter": "act1",
+        "win_rate_pct": 100.0,
+        "avg_turns": 15.35,
+        "violations": 0
+      },
+      {
+        "chapter": "act2",
+        "win_rate_pct": 100.0,
+        "avg_turns": 28.69,
+        "violations": 0
+      },
+      {
+        "chapter": "act3",
+        "win_rate_pct": 100.0,
+        "avg_turns": 41.21,
+        "violations": 0
+      }
+    ],
+    "with_bless": [
+      {
+        "chapter": "act1",
+        "win_rate_pct": 100.0,
+        "avg_turns": 15.41,
+        "violations": 0
+      },
+      {
+        "chapter": "act2",
+        "win_rate_pct": 100.0,
+        "avg_turns": 24.07,
+        "violations": 0
+      },
+      {
+        "chapter": "act3",
+        "win_rate_pct": 100.0,
+        "avg_turns": 32.08,
+        "violations": 0
+      }
+    ]
+  },
+  "sensitivity_experiment": [
+    {
+      "enemy_atk_mult": 0.8,
+      "win_rate_pct": 100.0
+    },
+    {
+      "enemy_atk_mult": 1.0,
+      "win_rate_pct": 100.0
+    },
+    {
+      "enemy_atk_mult": 1.25,
+      "win_rate_pct": 99.33
+    },
+    {
+      "enemy_atk_mult": 1.5,
+      "win_rate_pct": 88.67
+    },
+    {
+      "enemy_atk_mult": 1.8,
+      "win_rate_pct": 78.67
+    },
+    {
+      "enemy_atk_mult": 2.1,
+      "win_rate_pct": 60.0
+    }
+  ],
+  "dashboard_image": "C:\\Users\\21380\\.gemini\\antigravity\\scratch\\immuno-rail-qa\\reports\\stress_test_dashboard.png"
+}

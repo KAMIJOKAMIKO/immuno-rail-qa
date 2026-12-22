@@ -1,0 +1,204 @@
+{
+  "techniques": [
+    {
+      "id": "tech_cd8",
+      "ally_id": "t_killer",
+      "name": "靶向潜行",
+      "cost": 1,
+      "icon": "⚡",
+      "description": "开战瞬间划破敌阵：对全体敌人无视弱点削韧 20 点，并施加 1 层【细胞裂解】。"
+    },
+    {
+      "id": "tech_nk",
+      "ally_id": "nk_cell",
+      "name": "先天猎杀嗅觉",
+      "cost": 1,
+      "icon": "🔥",
+      "description": "开战瞬间激活战意：全队获得 1 层【亢奋充能(+15%速度)】，绯咲额外回能 35 点。"
+    },
+    {
+      "id": "tech_m1",
+      "ally_id": "macrophage",
+      "name": "预先吞噬壁垒",
+      "cost": 1,
+      "icon": "🛡️",
+      "description": "开战前筑起防线：全队获得 260 点护盾，磐盾自动开启 2 回合【抗原呈递反击】。"
+    },
+    {
+      "id": "tech_igg",
+      "ally_id": "b_plasma",
+      "name": "体液免疫预激",
+      "cost": 1,
+      "icon": "🧬",
+      "description": "开战瞬间校准节拍：额外获得 +2 点 ATP 战技点（满5点开局），全队行动提前 18%。"
+    }
+  ],
+  "light_cones": [
+    {
+      "id": "lc_perforin_edge",
+      "name": "《胸腺毕业之刃》",
+      "recommended_for": "t_killer",
+      "path": "巡猎",
+      "icon": "🗡️",
+      "atk_bonus_pct": 0.24,
+      "crit_rate_bonus": 0.12,
+      "description": "装备者攻击力 +24%，暴击率 +12%。",
+      "lore": "铭刻着胸腺阴性选择誓言的双刃晶体，只向失去正常身份码的靶标挥落。"
+    },
+    {
+      "id": "lc_cytokine_crown",
+      "name": "《风暴游侠信标》",
+      "recommended_for": "nk_cell",
+      "path": "智识",
+      "icon": "☄️",
+      "atk_bonus_pct": 0.18,
+      "crit_dmg_bonus": 0.36,
+      "description": "装备者攻击力 +18%，暴击伤害 +36%。",
+      "lore": "记录着第一道细胞因子火花的脉冲核心，无需等待命令即可点燃战场。"
+    },
+    {
+      "id": "lc_aegis_membrane",
+      "name": "《不灭吞噬壁垒》",
+      "recommended_for": "macrophage",
+      "path": "存护",
+      "icon": "🔰",
+      "def_bonus_pct": 0.30,
+      "hp_bonus_pct": 0.20,
+      "description": "装备者防御力 +30%，最大生命值 +20%。",
+      "lore": "布满无数次抗原呈递刻痕的重盾，是后方淋巴细胞永远信赖的脊梁。"
+    },
+    {
+      "id": "lc_harmonic_helix",
+      "name": "《生发中心星琴》",
+      "recommended_for": "b_plasma",
+      "path": "同谐",
+      "icon": "🎼",
+      "spd_bonus_flat": 16,
+      "hp_bonus_pct": 0.18,
+      "description": "装备者速度 +16，最大生命值 +18%。",
+      "lore": "历经千百次亲和力成熟筛选出的纯净抗体琴弦，拨动即唤醒整片体液星海。"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "node_1",
+      "step": 1,
+      "type": "combat",
+      "chapter_id": "act1",
+      "title": "第Ⅰ星区 · 呼吸道黏膜星港",
+      "subtitle": "前哨阻击战 · 刺突病毒集群",
+      "icon": "⚔️",
+      "x": 12,
+      "y": 52,
+      "next": ["node_2"],
+      "reward_text": "通关奖励：内稳态祝福（3选1）"
+    },
+    {
+      "id": "node_2",
+      "step": 2,
+      "type": "event",
+      "title": "奇遇 · 下丘脑体温调定点",
+      "subtitle": "生理稳态抉择事件",
+      "icon": "❓",
+      "x": 31,
+      "y": 34,
+      "next": ["node_3"],
+      "event": {
+        "headline": "下丘脑发来紧急神经调温请求",
+        "story": "前列腺素 PGE2 信号已抵达下丘脑视前区。宿主即将启动『发热应激反应』——适度高热能抑制病原体复制并大幅加速免疫细胞代谢，但也会加剧组织能量消耗。作为免疫防线指挥官，你的决断是？",
+        "choices": [
+          {
+            "id": "fever_boost",
+            "title": "🔥 批准升温至 39.6°C（高热狂飙）",
+            "effect_desc": "获得金色祝福【MHC-I 精准识别】（全队暴击+15%/爆伤+35%）与【趋化因子疾行】（全队速度+14%），消耗 1 点秘技点。",
+            "grant_blessings": ["mhc_overdrive", "chemotaxis_surge"],
+            "tp_delta": -1
+          },
+          {
+            "id": "calm_homeostasis",
+            "title": "❄️ 维持精密稳态（屏障蓄能）",
+            "effect_desc": "获得祝福【高密度胞膜屏障】（护盾量+35%/盾防+20%），并立刻恢复 +2 点秘技点！",
+            "grant_blessings": ["bio_barrier_plus"],
+            "tp_delta": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "node_3",
+      "step": 3,
+      "type": "combat",
+      "chapter_id": "act2",
+      "title": "第Ⅱ星区 · 毛细血管深层哨站",
+      "subtitle": "精英攻坚战 · 耐药金葡菌生物膜（含蓄力打断机制）",
+      "icon": "☣️",
+      "x": 50,
+      "y": 58,
+      "next": ["node_4a", "node_4b"],
+      "grant_light_cone": true,
+      "reward_text": "通关奖励：专属【受体光锥】武装 + 内稳态祝福"
+    },
+    {
+      "id": "node_4a",
+      "step": 4,
+      "type": "rest",
+      "title": "分支A · 淋巴生发中心",
+      "subtitle": "安全整备与亲和力强化",
+      "icon": "💠",
+      "x": 70,
+      "y": 28,
+      "next": ["node_5"],
+      "rest": {
+        "headline": "抵达次级淋巴器官 · 生发中心",
+        "story": "柔和的树突状细胞星光笼罩着小队。在这里，B 细胞与 T 细胞得以补充线粒体 ATP 储备，在终局决战前校准最后一次受体亲和力。",
+        "tp_gain": 2,
+        "grant_blessing": "memory_atp",
+        "effect_desc": "秘技点恢复 +2（上限3），并直接习得金色祝福【记忆线粒体供能】（每次释放终结技回复1点战技点）！"
+      }
+    },
+    {
+      "id": "node_4b",
+      "step": 4,
+      "type": "event",
+      "title": "分支B · 细胞因子高危裂隙",
+      "subtitle": "高风险超载共鸣",
+      "icon": "⚡",
+      "x": 70,
+      "y": 72,
+      "next": ["node_5"],
+      "event": {
+        "headline": "踏入高浓度干扰素风暴带",
+        "story": "裂隙中奔涌着狂暴的 IFN-γ 与补体蛋白洪流。强行引导这股力量将让你们的破韧与追击威力突破极限！",
+        "choices": [
+          {
+            "id": "absorb_storm",
+            "title": "⚡ 全力引导补体与干扰素洪流",
+            "effect_desc": "同时获得两大金色祝福：【补体级联反应】+【检查点阻断剂】（削韧效率+30%、击破全队回能12）！",
+            "grant_blessings": ["complement_cascade", "checkpoint_breaker"],
+            "tp_delta": 1
+          },
+          {
+            "id": "cytokine_focus",
+            "title": "🎯 凝练穿孔素追击回路",
+            "effect_desc": "获得【细胞因子共鸣】（追击与反击伤害+45%）+【颗粒酶裂解增幅】（DoT伤害+60%），秘技点+1。",
+            "grant_blessings": ["cytokine_resonance", "lysis_amp"],
+            "tp_delta": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "node_5",
+      "step": 5,
+      "type": "boss",
+      "chapter_id": "act3",
+      "title": "终局星区 · 核心主动脉中枢",
+      "subtitle": "史诗首领战 · Neo-00 免疫逃逸变异株（两阶段转换）",
+      "icon": "👑",
+      "x": 89,
+      "y": 50,
+      "next": [],
+      "reward_text": "终局目标：击碎 PD-L1 伪装，拯救宿主『星尘-07』"
+    }
+  ]
+}

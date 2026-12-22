@@ -1,0 +1,126 @@
+{
+  "meta": {
+    "chapter_id": "act2",
+    "seed": 20280101,
+    "blessings": [],
+    "techniques": [
+      "tech_cd8",
+      "tech_igg"
+    ],
+    "light_cones": {
+      "t_killer": "lc_perforin_edge"
+    },
+    "chaos_flags": {},
+    "status": "running",
+    "turn_count": 15,
+    "rng_calls": 34
+  },
+  "action_tape": [
+    {
+      "turn": 1,
+      "type": "skill",
+      "actorId": "t_killer",
+      "targetId": "bacterium_guard"
+    },
+    {
+      "turn": 2,
+      "type": "skill",
+      "actorId": "nk_cell",
+      "targetId": "bacterium_guard"
+    },
+    {
+      "turn": 3,
+      "type": "skill",
+      "actorId": "macrophage",
+      "targetId": "bacterium_guard"
+    },
+    {
+      "turn": 4,
+      "type": "skill",
+      "actorId": "b_plasma",
+      "targetId": "t_killer"
+    },
+    {
+      "turn": 5,
+      "type": "skill",
+      "actorId": "t_killer",
+      "targetId": "bacterium_guard"
+    },
+    {
+      "turn": 7,
+      "type": "basic",
+      "actorId": "b_plasma",
+      "targetId": "t_killer"
+    },
+    {
+      "turn": 8,
+      "type": "skill",
+      "actorId": "t_killer",
+      "targetId": "bacterium_guard"
+    },
+    {
+      "turn": 9,
+      "type": "basic",
+      "actorId": "nk_cell",
+      "targetId": "bacterium_guard"
+    },
+    {
+      "turn": 11,
+      "type": "skill",
+      "actorId": "macrophage",
+      "targetId": "bacterium_guard"
+    },
+    {
+      "turn": 13,
+      "type": "basic",
+      "actorId": "t_killer",
+      "targetId": "bacterium_guard"
+    }
+  ],
+  "final_state": {
+    "units": [
+      {
+        "id": "t_killer",
+        "alive": true,
+        "hp": 953,
+        "shield": 373
+      },
+      {
+        "id": "nk_cell",
+        "alive": true,
+        "hp": 1080,
+        "shield": 373
+      },
+      {
+        "id": "macrophage",
+        "alive": true,
+        "hp": 1680,
+        "shield": 373
+      },
+      {
+        "id": "b_plasma",
+        "alive": true,
+        "hp": 1094,
+        "shield": 29
+      },
+      {
+        "id": "bacterium_guard",
+        "alive": false,
+        "hp": 0,
+        "shield": 0
+      },
+      {
+        "id": "bacterium_toxin",
+        "alive": true,
+        "hp": 3697,
+        "shield": 260
+      },
+      {
+        "id": "virus_spike",
+        "alive": true,
+        "hp": 2174,
+        "shield": 0
+      }
+    ]
+  }
+}

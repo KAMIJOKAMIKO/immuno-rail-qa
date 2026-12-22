@@ -1,0 +1,140 @@
+{
+  "cytolysis_dot": {
+    "id": "cytolysis_dot",
+    "name": "细胞裂解",
+    "type": "debuff",
+    "category": "dot",
+    "max_stacks": 3,
+    "default_duration": 2,
+    "dot_atk_ratio": 0.45,
+    "description": "回合开始时受到施加者45%攻击力×层数的持续溶解伤害"
+  },
+  "virus_dot": {
+    "id": "virus_dot",
+    "name": "病毒复制",
+    "type": "debuff",
+    "category": "dot",
+    "max_stacks": 3,
+    "default_duration": 2,
+    "dot_atk_ratio": 0.36,
+    "description": "回合开始时受到施加者36%攻击力×层数的病毒持续伤害"
+  },
+  "toxin_dot": {
+    "id": "toxin_dot",
+    "name": "毒素侵蚀",
+    "type": "debuff",
+    "category": "dot",
+    "max_stacks": 3,
+    "default_duration": 2,
+    "dot_atk_ratio": 0.30,
+    "description": "回合开始时受到施加者30%攻击力×层数的毒素持续伤害"
+  },
+  "def_down": {
+    "id": "def_down",
+    "name": "膜通透性增高",
+    "type": "debuff",
+    "category": "stat",
+    "max_stacks": 1,
+    "default_duration": 2,
+    "stat_mods": { "def_pct": -0.20 },
+    "description": "防御力降低20%"
+  },
+  "spd_down": {
+    "id": "spd_down",
+    "name": "趋化受阻",
+    "type": "debuff",
+    "category": "stat",
+    "max_stacks": 1,
+    "default_duration": 2,
+    "stat_mods": { "spd_pct": -0.20 },
+    "description": "速度降低20%（触发行动条动态重算）"
+  },
+  "atk_up": {
+    "id": "atk_up",
+    "name": "抗体增效",
+    "type": "buff",
+    "category": "stat",
+    "max_stacks": 1,
+    "default_duration": 2,
+    "stat_mods": { "atk_pct": 0.30 },
+    "description": "攻击力提升30%"
+  },
+  "spd_up": {
+    "id": "spd_up",
+    "name": "亢奋充能",
+    "type": "buff",
+    "category": "stat",
+    "max_stacks": 2,
+    "default_duration": 2,
+    "stat_mods": { "spd_pct": 0.15 },
+    "description": "每层速度提升15%（触发行动条动态重算）"
+  },
+  "memory_awakening": {
+    "id": "memory_awakening",
+    "name": "免疫记忆觉醒",
+    "type": "buff",
+    "category": "stat",
+    "max_stacks": 1,
+    "default_duration": 3,
+    "stat_mods": { "atk_pct": 0.22, "dmg_pct": 0.18 },
+    "description": "记忆细胞共振激活：攻击力+22%，造成伤害+18%"
+  },
+  "enrage_buff": {
+    "id": "enrage_buff",
+    "name": "免疫逃逸·二阶段",
+    "type": "buff",
+    "category": "stat",
+    "max_stacks": 1,
+    "default_duration": 99,
+    "stat_mods": { "spd_pct": 0.18, "dmg_pct": 0.22 },
+    "description": "撕裂伪装进入狂暴：速度+18%，伤害+22%"
+  },
+  "enemy_atk_up": {
+    "id": "enemy_atk_up",
+    "name": "毒力强化",
+    "type": "buff",
+    "category": "stat",
+    "max_stacks": 1,
+    "default_duration": 2,
+    "stat_mods": { "atk_pct": 0.20 },
+    "description": "攻击力提升20%"
+  },
+  "pdl1_cloak": {
+    "id": "pdl1_cloak",
+    "name": "PD-L1 伪装障壁",
+    "type": "buff",
+    "category": "stat",
+    "max_stacks": 1,
+    "default_duration": 2,
+    "stat_mods": { "def_pct": 0.30 },
+    "description": "模拟宿主身份信号：防御力提高30%"
+  },
+  "vulnerable_break": {
+    "id": "vulnerable_break",
+    "name": "抗原暴露",
+    "type": "debuff",
+    "category": "vulnerable",
+    "max_stacks": 1,
+    "default_duration": 1,
+    "stat_mods": { "vuln_pct": 0.25 },
+    "description": "弱点击破状态：受到的伤害提高25%"
+  },
+  "stun": {
+    "id": "stun",
+    "name": "免疫抑制",
+    "type": "debuff",
+    "category": "control",
+    "max_stacks": 1,
+    "default_duration": 1,
+    "description": "无法行动，跳过下一次常规回合"
+  },
+  "counter_stance": {
+    "id": "counter_stance",
+    "name": "抗原呈递反击",
+    "type": "buff",
+    "category": "stance",
+    "max_stacks": 1,
+    "default_duration": 2,
+    "description": "任意我方受击时，对攻击者触发反击"
+  }
+}

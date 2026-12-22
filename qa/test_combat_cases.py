@@ -1,0 +1,452 @@
+"""
+《免疫星轨 Immuno-Rail》v2.0 自动化 QA 回归套件 (Pytest · 24 项核心用例)
+覆盖：
+- 配置表全量外键、关卡目录、祝福表与阵营防呆校验
+- Mulberry32 随机种子复现与战报指令流回放一致性
+- 行动条 AV 排序、动态变速重算、极限防除零、拉条归零
+- 回合初 DoT 致死跳过、眩晕跳过、护盾吸收、过量治疗、弱点击破、追击/反击队列
+- 三幕主线战役全流程、9 种肉鸽祝福效果、Boss 两阶段转场与免疫记忆觉醒
+- QA Chaos 故障注入反证测试（证明不变量监控能 100% 捕获注入漏洞！）
+"""
+import pytest
+from qa.sim_engine import SimCombatEngine, load_game_configs
+
+
+@pytest.fixture
+def engine():
+    return SimCombatEngine(seed=20280101)
+
+
+# ==================== 1. 配置表与叙事资源导表校验 ====================
+
+def test_01_data_table_schema_integrity():
+    """全量静态校验 data/*.json 外键引用、枚举与防回归规则"""
+    cfg = load_game_configs()
+    valid_elements = set(cfg["constants"]["elements"].keys())
+    skills = cfg["skills"]
+    buffs = cfg["buffs"]
+    catalog = cfg["units"]["enemy_catalog"]
+
+    for ally in cfg["units"]["allies"]:
+        assert ally["max_hp"] > 0 and ally["spd"] > 0
+        assert ally["element"] in valid_elements
+        assert ally.get("lore") and ally.get("portrait")
+        for s_key in ("basic", "skill", "ult"):
+            assert ally["skills"][s_key] in skills
+
+    for eid, enemy in catalog.items():
+        assert enemy["max_hp"] > 0 and enemy["max_toughness"] > 0
+        for w in enemy["weaknesses"]:
+            assert w in valid_elements
+        for s_id in enemy["pattern"]:
+            assert s_id in skills, f"{eid} 行为树缺少技能 {s_id}"
+        for s_id in enemy.get("phase2_pattern", []):
+            assert s_id in skills, f"{eid} 二阶段缺少技能 {s_id}"
+
+    valid_target_types = {"opponent_single", "opponent_blast", "opponent_all", "ally_single", "ally_all", "self"}
+    for sid, sdef in skills.items():
+        assert sdef["target_type"] in valid_target_types
+        if sdef.get("kind") == "enemy_skill" and sdef.get("atk_ratio", 0) > 0:
+            assert sdef["target_type"].startswith("opponent_"), f"防回归：敌方伤害技能 {sid} 目标必须为 opponent_*"
+        if "apply_buff" in sdef:
+            assert sdef["apply_buff"]["buff_id"] in buffs
+        if "self_buff" in sdef:
+            assert sdef["self_buff"]["buff_id"] in buffs
+
+
+def test_02_campaign_and_blessings_schema_integrity():
+    """校验三幕战役章节敌方配置、剧情对话与 9 个祝福完整性"""
+    cfg = load_game_configs()
+    catalog = cfg["units"]["enemy_catalog"]
+    chapters = cfg["campaigns"]["chapters"]
+    assert len(chapters) == 3
+    for chap in chapters:
+        assert len(chap["enemy_ids"]) >= 1
+        for eid in chap["enemy_ids"]:
+            assert eid in catalog, f"关卡 {chap['id']} 引用了不存在的敌人 {eid}"
+        assert len(chap["intro_dialogue"]) >= 2
+        assert len(chap["outro_dialogue"]) >= 2
+        assert chap["bio_codex"]["title"] and chap["bio_codex"]["content"]
+
+    blessings = cfg["blessings"]
+    assert len(blessings) == 9
+    assert len({b["id"] for b in blessings}) == 9
+
+
+# ==================== 2. 确定性复现与战报回放 ====================
+
+def test_03_same_seed_produces_identical_battle():
+    """相同 Seed + 相同策略 100% 复现完全一致的回合、指标与事件日志"""
+    e1 = SimCombatEngine(seed=20280888, chapter_id="act2")
+    r1 = e1.run_auto_battle(policy="smart")
+
+    e2 = SimCombatEngine(seed=20280888, chapter_id="act2")
+    r2 = e2.run_auto_battle(policy="smart")
+
+    assert r1 == r2
+    assert e1.logs == e2.logs
+
+
+def test_04_action_tape_deterministic_replay_consistency():
+    """战报指令流回放测试：手工指令录制的 Tape 重演后与原对局终态 100% 一致"""
+    e1 = SimCombatEngine(seed=20280101, chapter_id="act1", blessings=["memory_atp"])
+    e1.advance_to_next_actor()
+    tape = []
+    for _ in range(8):
+        if e1.status != "running" or e1.current_actor is None:
+            break
+        if e1.current_actor.team == "enemy":
+            e1.execute_enemy_turn()
+        else:
+            kind = "skill" if e1.sp >= 1 else "basic"
+            target = e1.get_alive("enemy")[0].id if e1.current_actor.id != "b_plasma" else "t_killer"
+            tape.append({"turn": e1.turn_count, "type": kind, "actorId": e1.current_actor.id, "targetId": target})
+            e1.execute_player_action(kind, target)
+
+    e2 = SimCombatEngine(seed=20280101, chapter_id="act1", blessings=["memory_atp"])
+    res = e2.replay_action_tape(tape)
+    assert res["turns"] == e1.turn_count
+    assert res["sp"] == e1.sp
+    assert res["rng_calls"] == e1.rng.calls
+    for u in e1.units:
+        assert res["units"][u.id]["hp"] == u.hp
+
+
+# ==================== 3. 资源与行动条核心算法 ====================
+
+def test_05_sp_zero_blocks_skill_and_max_clamps(engine):
+    engine.advance_to_next_actor()
+    while engine.current_actor and engine.current_actor.team != "ally":
+        engine.execute_enemy_turn()
+
+    engine.sp = 0
+    ok, reason = engine.execute_player_action("skill", "virus_spike")
+    assert ok is False and reason == "insufficient_sp"
+
+    engine.sp = 5
+    ok, _ = engine.execute_player_action("basic", "virus_spike")
+    assert ok is True and engine.sp == 5
+
+
+def test_06_av_tiebreak_prefers_ally_then_slot(engine):
+    for u in engine.units:
+        u.av = 0.0
+    order = engine.get_timeline_order()
+    assert [u.id for u in order[:4]] == ["t_killer", "nk_cell", "macrophage", "b_plasma"]
+
+
+def test_07_dynamic_speed_recalc_on_buff(engine):
+    tk = engine.get_unit("t_killer")
+    tk.av = 50.0
+    old_spd = engine.get_eff_spd(tk)
+    engine.apply_buff(tk, "spd_up", tk, duration=2, stacks=2)
+    expected_av = (50.0 * old_spd) / engine.get_eff_spd(tk)
+    assert tk.av == pytest.approx(expected_av, rel=1e-4)
+    assert engine.metrics["av_recalcs"] >= 1
+
+
+def test_08_extreme_slow_never_divides_by_zero(engine):
+    virus = engine.get_unit("virus_spike")
+    virus.base_spd = 0.5
+    engine.apply_buff(virus, "spd_down", engine.get_unit("b_plasma"), duration=2, stacks=1)
+    assert engine.get_eff_spd(virus) == 1.0
+    assert 0 <= virus.av < float("inf")
+
+
+def test_09_advance_action_clamps_at_zero(engine):
+    tk = engine.get_unit("t_killer")
+    tk.av = 20.0
+    engine.advance_action(tk, 1.5)
+    assert tk.av == 0.0
+
+
+# ==================== 4. 回合初时序、护盾治疗与击破连锁 ====================
+
+def test_10_dot_lethal_at_turn_start_skips_action(engine):
+    virus = engine.get_unit("virus_spike")
+    tk = engine.get_unit("t_killer")
+    virus.hp = 50
+    virus.av = 1.0
+    for u in engine.units:
+        if u.id != "virus_spike":
+            u.av = 30.0
+    engine.apply_buff(virus, "cytolysis_dot", tk, duration=2, stacks=3)
+
+    next_actor = engine.advance_to_next_actor()
+    assert virus.alive is False and virus.hp == 0
+    assert engine.metrics["dot_kills"] == 1
+    assert next_actor is not None and next_actor.id != "virus_spike"
+
+
+def test_11_stun_skips_turn_and_expires(engine):
+    virus = engine.get_unit("virus_spike")
+    virus.av = 1.0
+    for u in engine.units:
+        if u.id != "virus_spike":
+            u.av = 30.0
+    engine.apply_buff(virus, "stun", engine.get_unit("macrophage"), duration=1, stacks=1)
+
+    next_actor = engine.advance_to_next_actor()
+    assert engine.metrics["stun_skips"] == 1
+    assert not engine.has_buff(virus, "stun")
+    assert next_actor is not None and next_actor.id != "virus_spike"
+
+
+def test_12_shield_absorbs_and_overflows_to_hp(engine):
+    tk = engine.get_unit("t_killer")
+    start_hp = tk.hp
+    engine.grant_shield(tk, 100, duration=2)
+    engine._apply_damage_raw(engine.get_unit("virus_spike"), tk, 260)
+    assert tk.shield == 0 and tk.hp == start_hp - 160
+
+
+def test_13_overheal_clamped_and_dead_cannot_be_healed(engine):
+    tk = engine.get_unit("t_killer")
+    tk.hp = tk.max_hp - 50
+    assert engine.heal_unit(tk, 500) == 50
+    assert tk.hp == tk.max_hp
+
+    engine._apply_damage_raw(None, tk, 99999)
+    assert tk.alive is False
+    assert engine.heal_unit(tk, 500) == 0 and tk.hp == 0
+
+
+def test_14_weakness_break_and_non_weakness_protection(engine):
+    virus = engine.get_unit("virus_spike")
+    nk = engine.get_unit("nk_cell")
+    tk = engine.get_unit("t_killer")
+
+    nk.av = 0.0
+    for u in engine.units:
+        if u.id != "nk_cell":
+            u.av = 90.0
+    engine.advance_to_next_actor()
+    orig_tough = virus.toughness
+    engine.execute_player_action("basic", "virus_spike")
+    assert virus.toughness == orig_tough
+
+    virus.toughness = 20
+    virus.hp = virus.max_hp
+    tk.av = 0.0
+    for u in engine.units:
+        if u.id != "t_killer":
+            u.av = 90.0
+    engine.advance_to_next_actor()
+    av_before = virus.av
+    engine.execute_player_action("basic", "virus_spike")
+    assert engine.metrics["breaks"] >= 1 and engine.metrics["followups"] >= 1
+    if virus.alive:
+        assert engine.has_buff(virus, "vulnerable_break") and virus.av > av_before
+
+
+def test_15_macrophage_counter_and_blocked_when_stunned(engine):
+    mac = engine.get_unit("macrophage")
+    virus = engine.get_unit("virus_spike")
+    engine.apply_buff(mac, "counter_stance", mac, duration=2, stacks=1)
+
+    virus.av = 0.0
+    for u in engine.units:
+        if u.id != "virus_spike":
+            u.av = 90.0
+    engine.advance_to_next_actor()
+    engine.execute_enemy_turn()
+    assert engine.metrics["counters"] == 1
+
+    engine.apply_buff(mac, "stun", virus, duration=2, stacks=1)
+    virus.av = 0.0
+    for u in engine.units:
+        if u.id != "virus_spike":
+            u.av = 90.0
+    engine.advance_to_next_actor()
+    engine.execute_enemy_turn()
+    assert engine.metrics["counters"] == 1
+
+
+def test_16_ultimate_interrupt_keeps_current_turn(engine):
+    engine.advance_to_next_actor()
+    while engine.current_actor and engine.current_actor.team != "ally":
+        engine.execute_enemy_turn()
+    current = engine.current_actor
+    tk = engine.get_unit("t_killer")
+    tk.energy = tk.max_energy
+    sp_before = engine.sp
+    assert engine.cast_ultimate("t_killer", "tumor_boss") is True
+    assert engine.sp == sp_before and engine.current_actor == current and engine.awaiting_player_input is True
+
+
+def test_17_cleanse_removes_slow_and_recalcs_av(engine):
+    tk = engine.get_unit("t_killer")
+    plasma = engine.get_unit("b_plasma")
+    engine.apply_buff(tk, "spd_down", engine.get_unit("bacterium_toxin"), duration=2, stacks=1)
+    recalcs_before = engine.metrics["av_recalcs"]
+    plasma.energy = plasma.max_energy
+    engine.cast_ultimate("b_plasma")
+    assert not engine.has_buff(tk, "spd_down")
+    assert engine.metrics["av_recalcs"] > recalcs_before
+
+
+# ==================== 5. 三幕战役、Boss 两阶段转场与肉鸽祝福 ====================
+
+def test_18_boss_phase2_transition_and_memory_awakening():
+    """第Ⅲ幕 Boss 首次跌破 50% HP 必须清除自身负面、激活二阶段狂暴，并给我方挂【免疫记忆觉醒】+回能25"""
+    eng = SimCombatEngine(seed=20280301, chapter_id="act3")
+    boss = eng.get_unit("tumor_boss")
+    tk = eng.get_unit("t_killer")
+    boss.hp = int(boss.max_hp * 0.51)
+    eng.apply_buff(boss, "def_down", tk, duration=2, stacks=1)
+
+    tk.av = 0.0
+    for u in eng.units:
+        if u.id != "t_killer":
+            u.av = 80.0
+    eng.advance_to_next_actor()
+    en_before = eng.get_unit("macrophage").energy
+    eng.execute_player_action("skill", "tumor_boss")
+
+    assert boss.enraged is True
+    assert eng.metrics["boss_phase2"] == 1
+    assert eng.has_buff(boss, "enrage_buff")
+    assert not eng.has_buff(boss, "def_down")  # 转阶段净化自身负面
+    assert eng.has_buff(eng.get_unit("macrophage"), "memory_awakening")
+    assert eng.get_unit("macrophage").energy >= min(eng.get_unit("macrophage").max_energy, en_before + 25)
+
+
+def test_19_blessing_memory_atp_and_chemotaxis_surge():
+    """验证模拟内稳态祝福【记忆线粒体供能】大招回SP + 【趋化因子疾行】开局加速拉条"""
+    base = SimCombatEngine(seed=20280101, chapter_id="act1")
+    boosted = SimCombatEngine(seed=20280101, chapter_id="act1", blessings=["memory_atp", "chemotaxis_surge"])
+
+    assert boosted.get_unit("t_killer").av < base.get_unit("t_killer").av
+    boosted.sp = 2
+    boosted.get_unit("t_killer").energy = 100
+    boosted.advance_to_next_actor()
+    boosted.cast_ultimate("t_killer")
+    assert boosted.sp == 3
+
+
+def test_20_blessing_bio_barrier_and_affinity_maturation():
+    """验证【高密度胞膜屏障】提升35%盾量与20%盾防 + 【抗体亲和力成熟】治疗+30%且回能8"""
+    e_base = SimCombatEngine(seed=100, chapter_id="act1")
+    e_bl = SimCombatEngine(seed=100, chapter_id="act1", blessings=["bio_barrier_plus", "affinity_maturation"])
+
+    e_base.grant_shield(e_base.get_unit("t_killer"), 200)
+    e_bl.grant_shield(e_bl.get_unit("t_killer"), 200)
+    assert e_bl.get_unit("t_killer").shield == 270
+    assert e_bl.get_eff_def(e_bl.get_unit("t_killer")) > e_base.get_eff_def(e_base.get_unit("t_killer"))
+
+    tk = e_bl.get_unit("t_killer")
+    tk.hp = 500
+    tk.energy = 10
+    assert e_bl.heal_unit(tk, 200) == 260
+    assert tk.energy == 18
+
+
+def test_21_all_three_campaign_acts_completable_zero_violations():
+    """完整三幕战役串联通关回归：模拟玩家第1→2→3幕累积祝福连战，0不变量违背"""
+    blessing_progression = [[], ["complement_cascade"], ["complement_cascade", "mhc_overdrive"]]
+    for idx, cid in enumerate(["act1", "act2", "act3"]):
+        eng = SimCombatEngine(seed=20280101 + idx * 100, chapter_id=cid, blessings=blessing_progression[idx])
+        res = eng.run_auto_battle(policy="smart")
+        assert res["invariants_ok"] is True, f"{cid} 违背不变量: {res['violations']}"
+        assert res["status"] == "victory", f"{cid} 标准策略未能通关"
+
+
+# ==================== 6. QA Chaos 故障注入反证测试（断言有效性自检！） ====================
+
+def test_22_chaos_negative_shield_caught_by_invariants():
+    """反证测试：开启护盾负溢出漏洞后，verify_invariants 必须 100% 捕获并报警"""
+    eng = SimCombatEngine(seed=20280101, chaos_flags={"negativeShieldOverflow": True})
+    tk = eng.get_unit("t_killer")
+    eng.grant_shield(tk, 50)
+    eng._apply_damage_raw(eng.get_unit("virus_spike"), tk, 200)
+    assert tk.shield == -150
+    assert eng.verify_invariants() is False
+    assert any("护盾非法" in v for v in eng.invariant_violations)
+
+
+def test_23_chaos_sp_underflow_caught_by_invariants():
+    """反证测试：关闭 SP 拦截漏洞后强放战技致负 SP，verify_invariants 必须捕获报警"""
+    eng = SimCombatEngine(seed=20280101, chaos_flags={"disableSpClamp": True})
+    eng.advance_to_next_actor()
+    while eng.current_actor and eng.current_actor.team != "ally":
+        eng.execute_enemy_turn()
+    eng.sp = 0
+    eng.execute_player_action("skill", "virus_spike")
+    assert any("SP越界" in v for v in eng.invariant_violations)
+
+
+def test_24_fuzz_60_random_battles_across_all_acts_and_blessings():
+    """跨三幕 + 随机祝福组合 Fuzz 压测：60 局随机乱点 0 崩溃 0 不变量违背"""
+    cfg = load_game_configs()
+    all_bids = [b["id"] for b in cfg["blessings"]]
+    acts = ["act1", "act2", "act3"]
+    for i in range(60):
+        cid = acts[i % 3]
+        bl = [all_bids[i % len(all_bids)], all_bids[(i * 3 + 1) % len(all_bids)]]
+        eng = SimCombatEngine(configs=cfg, seed=5000 + i, chapter_id=cid, blessings=bl)
+        res = eng.run_auto_battle(policy="random_fuzz")
+        assert res["invariants_ok"] is True, f"Seed {5000+i} ({cid}) 越界: {res['violations']}"
+
+
+# ==================== 7. v3.0 星铁化战术深度：蓄力破韧打断、秘技与开拓航线 ====================
+
+def test_25_telegraphed_charge_and_break_interrupt_rewards_sp():
+    """高危蓄力与破韧打断测试：Boss 进入蓄力后，被弱点击破必须清除蓄力、奖励 +1 战技点并叠加重创推条"""
+    eng = SimCombatEngine(seed=20280501, chapter_id="act3")
+    boss = eng.get_unit("tumor_boss")
+    tk = eng.get_unit("t_killer")
+
+    # 让 Boss 进入蓄力态
+    boss.charging_skill = "boss_cataclysm"
+    boss.toughness = 20
+    eng.sp = 2
+
+    tk.av = 0.0
+    for u in eng.units:
+        if u.id != "t_killer":
+            u.av = 90.0
+    eng.advance_to_next_actor()
+
+    # T细胞普攻(+1 SP) 击破蓄力中的 Boss(+1 打断奖励 SP) -> SP 应由 2 升至 4！
+    ok, _ = eng.execute_player_action("basic", "tumor_boss")
+    assert ok is True
+    assert boss.charging_skill is None
+    assert eng.metrics["charge_interrupts"] == 1
+    assert eng.sp == 4
+
+
+def test_26_pre_battle_techniques_and_light_cones_apply_cleanly():
+    """战前秘技与受体光锥装配校验：靶向潜行开局削韧 + 体液预激开局满 5 战技点 + 光锥面板提升"""
+    base = SimCombatEngine(seed=2028, chapter_id="act1")
+    boosted = SimCombatEngine(
+        seed=2028,
+        chapter_id="act1",
+        techniques=["tech_cd8", "tech_igg"],
+        light_cones={"t_killer": "lc_perforin_edge", "b_plasma": "lc_harmonic_helix"},
+    )
+    assert boosted.sp == 5
+    assert boosted.get_unit("t_killer").base_atk > base.get_unit("t_killer").base_atk
+    assert boosted.get_unit("b_plasma").base_spd > base.get_unit("b_plasma").base_spd
+    assert boosted.enemies[0].toughness < base.enemies[0].toughness
+    assert boosted.has_buff(boosted.enemies[0], "cytolysis_dot")
+
+
+def test_27_expedition_constellation_graph_reachability():
+    """微循环星轨分支地图连通性校验：从起点 node_1 沿任意分支均能无死胡同抵达终局 Boss node_5"""
+    cfg = load_game_configs()
+    exp = cfg["expedition"]
+    nodes = {n["id"]: n for n in exp["nodes"]}
+    assert "node_1" in nodes and "node_5" in nodes
+
+    # DFS 验证所有分支终点均为 node_5
+    def check_paths(nid):
+        node = nodes[nid]
+        if not node["next"]:
+            assert nid == "node_5" and node["type"] == "boss"
+            return
+        for nxt in node["next"]:
+            assert nxt in nodes, f"断链节点: {nxt}"
+            check_paths(nxt)
+
+    check_paths("node_1")
+

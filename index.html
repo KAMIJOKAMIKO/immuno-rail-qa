@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>免疫星轨：最后的微光 · IMMUNO-RAIL</title>
+  <link rel="stylesheet" href="./web/style.css" />
+</head>
+<body>
+  <!-- Full-screen Canvas VFX Layer (Sword Slashes, Curved Beams, Break Shards, Astral Spores) -->
+  <canvas id="vfx-canvas"></canvas>
+
+  <!-- ==================== 1. CINEMATIC TITLE SCREEN ==================== -->
+  <section class="title-screen" id="title-screen">
+    <div class="title-backdrop"></div>
+    <div class="title-vignette"></div>
+
+    <div class="title-heroes-stand" id="title-heroes-stand"></div>
+
+    <div class="title-center">
+      <div class="astral-emblem">✦ HELIOS-07 // MICRO-ASTRAL EXPEDITION ✦</div>
+      <h1 class="game-logo">免疫星轨<span>最后的微光</span></h1>
+      <p class="game-logo-sub">IMMUNO-RAIL : THE LAST HOMEOSTASIS</p>
+      <p class="title-story-hook">
+        深空休眠舱内，最后一名人类宇航员正坠入 40.2°C 的感染风暴。<br/>
+        在这具躯体浩瀚如银河的微循环星海里，率领四位免疫开拓者踏上星轨——破韧、追击、逆转生死。
+      </p>
+
+      <div class="title-cta-row">
+        <button class="cta-star-btn primary" id="btn-new-expedition">
+          <span class="cta-icon">✦</span>
+          <span>踏上微循环星轨</span>
+        </button>
+        <button class="cta-star-btn continue hidden" id="btn-continue-expedition">
+          <span class="cta-icon">▶</span>
+          <span id="continue-label">继续开拓航线</span>
+        </button>
+        <button class="cta-star-btn subtle" id="btn-title-codex">
+          <span class="cta-icon">📖</span>
+          <span>免疫档案</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="title-corner-hint">快捷键：Q 普攻 · E 战技 · 1~4 终结技插队 · Space 确认释放 · F2 开发者调试台</div>
+  </section>
+
+  <!-- ==================== 2. STAR-RAIL EXPEDITION CONSTELLATION MAP ==================== -->
+  <section class="map-screen hidden" id="map-screen">
+    <div class="map-backdrop"></div>
+    <header class="map-topbar">
+      <div class="map-title-group">
+        <button class="hud-icon-btn" id="btn-map-home" title="返回主菜单">⌂</button>
+        <div>
+          <h2>微循环星轨 · 开拓航线</h2>
+          <p id="map-vital-status">宿主『星尘-07』体征：体温 39.8°C · 等待免疫防线推进</p>
+        </div>
+      </div>
+
+      <div class="map-resource-bar">
+        <div class="res-chip tp-chip" id="map-tp-display">⚡ 秘技点: 3 / 3</div>
+        <div class="res-chip" id="map-blessing-count">✦ 祝福: 0</div>
+        <div class="res-chip" id="map-lc-count">🗡️ 光锥: 0</div>
+        <button class="hud-icon-btn" id="btn-map-codex" title="免疫图鉴">📖</button>
+        <button class="hud-icon-btn" id="btn-map-bgm" title="背景音乐">🎵</button>
+      </div>
+    </header>
+
+    <!-- Interactive Constellation Map Canvas -->
+    <div class="constellation-viewport">
+      <svg class="constellation-lines" id="constellation-lines" viewBox="0 0 1000 500" preserveAspectRatio="none"></svg>
+      <div class="constellation-nodes" id="constellation-nodes"></div>
+    </div>
+
+    <!-- Bottom Pre-Battle Technique & Node Briefing Dock -->
+    <footer class="map-launch-dock" id="map-launch-dock">
+      <div class="node-brief">
+        <div class="node-brief-tag" id="brief-step-tag">NODE 01</div>
+        <h3 id="brief-title">请选择当前闪烁的星轨节点</h3>
+        <p id="brief-desc">沿血管星轨推进，收集内稳态祝福与受体光锥，击溃核心免疫逃逸变异株。</p>
+      </div>
+
+      <div class="technique-prep" id="technique-prep">
+        <div class="tech-header">
+          <span>⚡ 战前秘技预备（点击勾选，开战瞬间自动发动突袭）</span>
+          <span id="tech-cost-hint">已选 0 项</span>
+        </div>
+        <div class="tech-list" id="tech-list"></div>
+      </div>
+
+      <div class="launch-cta-wrap">
+        <button class="cta-star-btn primary" id="btn-engage-node">✦ 切入星区</button>
+      </div>
+    </footer>
+  </section>
+
+  <!-- ==================== 3. FULLSCREEN 2.5D SPATIAL BATTLE ARENA ==================== -->
+  <section class="battle-screen hidden" id="battle-screen">
+    <!-- Time-Freeze Dark Vignette during Ultimate Standby -->
+    <div class="ult-standby-dim hidden" id="ult-standby-dim">
+      <div class="ult-standby-banner" id="ult-standby-banner">★ 终结技预备 // 请锁定目标并释放</div>
+    </div>
+
+    <!-- 2.5D Camera Rig & World Space -->
+    <div class="camera-rig" id="camera-rig">
+      <div class="stage-world" id="stage-world">
+        <div class="world-sky"></div>
+        <div class="world-floor-grid"></div>
+        <div class="world-light-rail"></div>
+
+        <!-- 4 Allies in 2.5D Spatial Depth -->
+        <div class="spatial-party allies-formation" id="allies-formation"></div>
+
+        <!-- 3 Enemies in 2.5D Spatial Depth -->
+        <div class="spatial-party enemies-formation" id="enemies-formation"></div>
+      </div>
+    </div>
+
+    <!-- ===== DIEGETIC FLOATING STAR-RAIL HUD ===== -->
+
+    <!-- Top-Left: Action Order Ribbon -->
+    <div class="sr-timeline-hud" id="sr-timeline-hud">
+      <div class="sr-timeline-header">
+        <span>ACTION ORDER</span>
+        <span id="hud-turn-num">T1</span>
+      </div>
+      <div class="sr-timeline-track" id="timeline-list"></div>
+    </div>
+
+    <!-- Upper-Left Follow-up / Counter Dynamic Cut-In Ribbon -->
+    <div class="reaction-ribbon hidden" id="reaction-ribbon">
+      <img id="reaction-ribbon-img" src="" alt="" />
+      <div>
+        <div class="reaction-ribbon-tag" id="reaction-ribbon-tag">⚡ 追加攻击</div>
+        <div class="reaction-ribbon-name" id="reaction-ribbon-name">绯咲 · 穿孔素追击</div>
+      </div>
+    </div>
+
+    <!-- Top-Center: Skill Cast Floating Nameplate -->
+    <div class="cast-nameplate hidden" id="cast-nameplate">
+      <span class="cast-actor" id="cast-actor">凛刃 · CD8</span>
+      <span class="cast-sep">✦</span>
+      <span class="cast-skill" id="cast-skill">颗粒酶连斩</span>
+    </div>
+
+    <!-- Center Splash: Weakness Break / Charge Interrupt! -->
+    <div class="break-splash hidden" id="break-splash">
+      <div class="break-splash-sub" id="break-splash-sub">WEAKNESS BREAK</div>
+      <div class="break-splash-main" id="break-splash-main">弱点击破</div>
+    </div>
+
+    <!-- Top-Right: Minimalist Controls + Star-Rail Golden TOTAL DAMAGE Counter -->
+    <div class="sr-topright-hud">
+      <div class="sr-top-controls">
+        <button class="hud-icon-btn" id="btn-back-map" title="撤回星轨航线">🗺️</button>
+        <button class="hud-icon-btn" id="btn-bgm" title="切换星轨 BGM">🎵</button>
+        <button class="hud-icon-btn" id="btn-mute" title="开关音效">🔊</button>
+        <button class="hud-icon-btn" id="btn-speed" title="切换战斗倍速">1x</button>
+        <button class="hud-icon-btn" id="btn-auto" title="自动战斗">🤖</button>
+        <button class="hud-icon-btn" id="btn-codex" title="免疫档案与祝福">📖</button>
+        <button class="hud-icon-btn dev-btn" id="btn-toggle-qa" title="呼出内部 QA 开发者工作台 (F2)">🧪</button>
+      </div>
+
+      <div class="total-dmg-box hidden" id="total-dmg-box">
+        <div class="total-dmg-hits" id="total-dmg-hits">3 HITS</div>
+        <div class="total-dmg-label">TOTAL DAMAGE</div>
+        <div class="total-dmg-num" id="total-dmg-num">0</div>
+      </div>
+    </div>
+
+    <!-- Bottom-Left: 4 Slanted Star-Rail Squad Portraits & 360° Ultimate Rings -->
+    <div class="sr-squad-hud" id="sr-squad-hud"></div>
+
+    <!-- Bottom-Right: Star-Rail Dual-Orb Skill Wheel & 5-Star Skill Points -->
+    <div class="sr-command-wheel" id="sr-command-wheel">
+      <!-- Aimed Skill Tooltip Floating Above Wheel -->
+      <div class="aimed-skill-tip" id="aimed-skill-tip">
+        <div class="aimed-skill-head">
+          <span id="aimed-skill-name">颗粒酶连斩</span>
+          <span class="aimed-skill-tag" id="aimed-skill-tag">单体 · 强削韧</span>
+        </div>
+        <p id="aimed-skill-desc">再次点击圆盘或按 Space 释放招式</p>
+      </div>
+
+      <!-- 5 Glowing Star Skill Points -->
+      <div class="sr-sp-bar">
+        <span class="sr-sp-label">ATP</span>
+        <div class="sr-sp-stars" id="sp-orbs"></div>
+        <span class="sr-sp-count" id="sp-text">3/5</span>
+      </div>
+
+      <!-- Normal Turn Orbs (Q Basic + E Skill) -->
+      <div class="sr-orbs-wrap" id="normal-orbs-wrap">
+        <button class="sr-orb basic-orb" id="btn-orb-basic">
+          <span class="orb-hotkey">Q</span>
+          <span class="orb-title">普攻</span>
+          <span class="orb-sub">+1 ✦</span>
+        </button>
+
+        <button class="sr-orb skill-orb selected" id="btn-orb-skill">
+          <span class="orb-hotkey">E</span>
+          <span class="orb-title">战技</span>
+          <span class="orb-sub">-1 ✦</span>
+        </button>
+      </div>
+
+      <!-- Ultimate Standby Confirm Orb (Replaces normal orbs during Time-Freeze!) -->
+      <div class="sr-orbs-wrap hidden" id="ult-orbs-wrap">
+        <button class="sr-orb cancel-orb" id="btn-ult-cancel">
+          <span class="orb-hotkey">ESC</span>
+          <span class="orb-title">取消</span>
+        </button>
+        <button class="sr-orb ult-confirm-orb" id="btn-ult-confirm">
+          <span class="orb-hotkey">SPACE</span>
+          <span class="orb-title">释放终结技</span>
+          <span class="orb-sub" id="ult-orb-skillname">精准靶向清除</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ===== HIDDEN F2 INTERNAL QA DEVTOOLS OVERLAY ===== -->
+    <aside class="qa-dev-drawer hidden" id="qa-drawer">
+      <div class="qa-drawer-header">
+        <div>
+          <span class="dev-pill">INTERNAL QA OVERLAY // F2</span>
+          <span class="metric-pill invariant-ok" id="invariant-pill">PASS 6/6</span>
+        </div>
+        <button class="hud-icon-btn" id="btn-close-qa">✕</button>
+      </div>
+
+      <div class="qa-tabs">
+        <button class="qa-tab active" data-tab="gm">🛠️ GM</button>
+        <button class="qa-tab" data-tab="replay">🎬 回放/注入</button>
+        <button class="qa-tab" data-tab="log">📜 日志</button>
+        <button class="qa-tab" data-tab="perf">📊 性能</button>
+      </div>
+
+      <div class="qa-tab-content active" id="tab-gm">
+        <div class="qa-card">
+          <h3>🗺️ 关卡直跳 & 确定性 Seed</h3>
+          <div class="inline-form">
+            <select id="gm-chapter-select">
+              <option value="act1">第Ⅰ幕：刺突入侵</option>
+              <option value="act2">第Ⅱ幕：耐药之墙(蓄力)</option>
+              <option value="act3">第Ⅲ幕：Neo-00 终局Boss</option>
+            </select>
+            <button class="btn btn-sm btn-primary" id="btn-jump-chapter">切关</button>
+          </div>
+          <div class="inline-form">
+            <input type="number" id="input-seed" value="20280101" />
+            <button class="btn btn-sm btn-ghost" id="btn-apply-seed">以此Seed重开</button>
+          </div>
+        </div>
+
+        <div class="qa-card">
+          <h3>🧪 5 套核心边界场景一键预设</h3>
+          <div class="preset-grid">
+            <button class="btn btn-preset" data-preset="standard">1. 标准当前关卡</button>
+            <button class="btn btn-preset" data-preset="dot_lethal">2. DoT回合初致死</button>
+            <button class="btn btn-preset" data-preset="break_chain">3. 破韧打断+追击链</button>
+            <button class="btn btn-preset" data-preset="speed_extreme">4. 极速/防除零边界</button>
+            <button class="btn btn-preset full-span" data-preset="boss_phase2_hell">5. Boss蓄力打断 + 二阶段转场 + 追击并发</button>
+          </div>
+        </div>
+
+        <div class="qa-card">
+          <h3>⚡ 快捷状态与祝福注入</h3>
+          <div class="gm-btn-row">
+            <button class="btn btn-sm btn-ghost" id="gm-full-energy">全员满能</button>
+            <button class="btn btn-sm btn-ghost" id="gm-full-sp">满战技点(5)</button>
+            <button class="btn btn-sm btn-ghost" id="gm-zero-sp">清零战技点</button>
+            <button class="btn btn-sm btn-ghost" id="gm-grant-all-bless">注入4项祝福</button>
+          </div>
+          <select id="gm-unit-select"></select>
+          <div class="gm-btn-row">
+            <button class="btn btn-sm btn-ghost" id="gm-low-hp">设为残血</button>
+            <button class="btn btn-sm btn-ghost" id="gm-low-tough">韧性设为10</button>
+            <button class="btn btn-sm btn-ghost" id="gm-heal-full">回满生命</button>
+            <button class="btn btn-sm btn-ghost" id="gm-advance-50">拉条 50%</button>
+          </div>
+          <div class="inline-form">
+            <select id="gm-buff-select">
+              <option value="cytolysis_dot">细胞裂解 (DoT)</option>
+              <option value="stun">免疫抑制 (眩晕)</option>
+              <option value="spd_up">亢奋充能 (+15% SPD)</option>
+              <option value="spd_down">趋化受阻 (-20% SPD)</option>
+              <option value="def_down">膜通透性增高 (-20% DEF)</option>
+              <option value="counter_stance">抗原呈递反击</option>
+            </select>
+            <button class="btn btn-sm btn-accent" id="gm-apply-buff">施加</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="qa-tab-content" id="tab-replay">
+        <div class="qa-card">
+          <h3>🎬 确定性战报回放 & Python 跨端验算</h3>
+          <div class="metric-mini" id="replay-status">已录制玩家指令：<strong>0 步</strong></div>
+          <div class="gm-btn-row">
+            <button class="btn btn-sm btn-primary" id="btn-replay-battle">▶ 回放本局</button>
+            <button class="btn btn-sm btn-accent" id="gm-export-log">📥 导出验算JSON</button>
+          </div>
+        </div>
+
+        <div class="qa-card chaos-card">
+          <h3>☣️ Chaos 故障注入演练（默认全关）</h3>
+          <label class="chaos-toggle"><input type="checkbox" id="chaos-shield" /><span>漏洞1：护盾负溢出</span></label>
+          <label class="chaos-toggle"><input type="checkbox" id="chaos-sp" /><span>漏洞2：关闭战技点下限拦截</span></label>
+          <label class="chaos-toggle"><input type="checkbox" id="chaos-dot" /><span>漏洞3：DoT致死僵尸出手</span></label>
+          <button class="btn btn-sm btn-ghost" id="btn-reset-chaos">✅ 恢复全部防护</button>
+        </div>
+      </div>
+
+      <div class="qa-tab-content" id="tab-log">
+        <div class="log-toolbar">
+          <select id="log-filter">
+            <option value="all">全部日志</option>
+            <option value="dmg">伤害/击破</option>
+            <option value="av">行动条/变速</option>
+            <option value="buff">状态/祝福</option>
+            <option value="chain">大招/追击/打断</option>
+            <option value="gm">GM 指令</option>
+          </select>
+          <button class="btn btn-sm btn-primary" id="btn-export-log-2">导出</button>
+        </div>
+        <div class="combat-log-list" id="combat-log-list"></div>
+      </div>
+
+      <div class="qa-tab-content" id="tab-perf">
+        <div class="qa-card">
+          <h3>📈 客户端实时帧率 Profiler</h3>
+          <canvas id="fps-chart" width="290" height="68"></canvas>
+          <div class="stats-grid" id="perf-stats-grid"></div>
+        </div>
+        <div class="qa-card">
+          <h3>🛡️ 运行时 6 大不变量断言</h3>
+          <ul class="invariant-list" id="invariant-list"></ul>
+        </div>
+        <div class="qa-card">
+          <h3>📊 对局统计</h3>
+          <div class="stats-grid" id="battle-stats-grid"></div>
+        </div>
+      </div>
+    </aside>
+  </section>
+
+  <!-- ==================== 4. CINEMATIC OVERLAYS & MODALS ==================== -->
+
+  <!-- Full-screen Diagonal Anime Ultimate Cut-In -->
+  <div class="ult-cutin hidden" id="ult-cutin">
+    <div class="cutin-bg-speedlines"></div>
+    <div class="cutin-slash" id="cutin-slash"></div>
+    <img class="cutin-portrait" id="cutin-portrait" src="" alt="" />
+    <div class="cutin-info">
+      <div class="cutin-tag" id="cutin-tag">ULTIMATE UNLEASHED</div>
+      <div class="cutin-skill" id="cutin-skill">精准靶向清除</div>
+      <div class="cutin-quote" id="cutin-quote"></div>
+    </div>
+  </div>
+
+  <!-- Boss Phase 2 Transformation Alert -->
+  <div class="phase2-overlay hidden" id="phase2-overlay">
+    <div class="phase2-box">
+      <div class="phase2-warn">⚠️ WARNING // PD-L1 CAMOUFLAGE SHATTERED ⚠️</div>
+      <h2>Neo-00 免疫逃逸 · 第二阶段觉醒</h2>
+      <p>伪装锁链断裂！同时全队触发【免疫记忆觉醒】：攻击大幅提升并立即共鸣回复 25 点能量！</p>
+    </div>
+  </div>
+
+  <!-- Star-Rail Visual Novel Story Dialogue -->
+  <div class="vn-overlay hidden" id="vn-overlay">
+    <div class="vn-stage">
+      <div class="vn-chapter-pill" id="vn-chapter-pill">第Ⅰ幕</div>
+      <div class="vn-speaker-figure">
+        <img id="vn-portrait" src="" alt="" />
+      </div>
+      <div class="vn-dialog-box" id="vn-dialog-box">
+        <div class="vn-speaker-row">
+          <span class="vn-speaker" id="vn-speaker">凛刃 · CD8</span>
+          <span class="vn-mood" id="vn-mood">冷静</span>
+          <span class="vn-progress" id="vn-progress">1 / 4</span>
+        </div>
+        <p class="vn-text" id="vn-text"></p>
+        <div class="vn-controls">
+          <span class="vn-hint">点击任意处或按 Space 继续 ▸</span>
+          <button class="btn btn-sm btn-ghost" id="btn-vn-skip">⏭ 跳过剧情</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bio-Event / Rest Encounter Modal (Simulated Universe Style!) -->
+  <div class="modal-backdrop hidden" id="event-modal">
+    <div class="modal-card modal-wide event-card">
+      <div class="modal-badge" id="event-badge">生理奇遇事件</div>
+      <h2 id="event-headline">下丘脑体温调定点</h2>
+      <p class="event-story" id="event-story"></p>
+      <div class="event-choices" id="event-choices"></div>
+    </div>
+  </div>
+
+  <!-- Blessing / Light-Cone Draft Modal -->
+  <div class="modal-backdrop hidden" id="draft-modal">
+    <div class="modal-card modal-wide">
+      <div class="modal-badge" id="draft-badge">内稳态共鸣</div>
+      <h2 id="draft-title">选择 1 项强化构筑</h2>
+      <p id="draft-subtitle"></p>
+      <div class="blessing-choices" id="draft-choices"></div>
+    </div>
+  </div>
+
+  <!-- Battle Victory / Finale Modal -->
+  <div class="modal-backdrop hidden" id="result-modal">
+    <div class="modal-card">
+      <div class="modal-badge" id="result-badge">VICTORY</div>
+      <h2 id="result-title">星区净化完成</h2>
+      <p id="result-summary"></p>
+      <div class="vital-card hidden" id="result-vital"></div>
+      <div class="modal-stats" id="result-stats"></div>
+      <div class="modal-actions" id="result-actions"></div>
+    </div>
+  </div>
+
+  <!-- Bio-Codex & Loadout Archive Modal -->
+  <div class="modal-backdrop hidden" id="codex-modal">
+    <div class="modal-card modal-wide codex-card">
+      <div class="codex-header">
+        <div>
+          <div class="modal-badge">HELIOS-07 BIO-ARCHIVE</div>
+          <h2>免疫开拓者档案 · 祝福与手记</h2>
+        </div>
+        <button class="hud-icon-btn" id="btn-close-codex">✕</button>
+      </div>
+      <div class="codex-tabs">
+        <button class="qa-tab active" data-ctab="heroes">🧬 开拓者 & 光锥</button>
+        <button class="qa-tab" data-ctab="blessings">✦ 已获祝福</button>
+        <button class="qa-tab" data-ctab="notes">📚 免疫学手记</button>
+      </div>
+      <div class="codex-body" id="codex-body"></div>
+    </div>
+  </div>
+
+  <script src="./web/audio.js"></script>
+  <script src="./web/vfx.js"></script>
+  <script src="./web/engine.js"></script>
+  <script src="./web/ui.js"></script>
+</body>
+</html>

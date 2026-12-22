@@ -1,0 +1,83 @@
+[
+  {
+    "id": "complement_cascade",
+    "name": "补体级联反应",
+    "path": "破韧·协奏",
+    "rarity": "gold",
+    "icon": "💥",
+    "description": "触发弱点击破时，击破伤害额外+35%，且全队立刻回复 12 点能量。",
+    "bio_note": "经典补体通路激活后形成膜攻击复合物（MAC），可级联放大免疫杀伤效应。"
+  },
+  {
+    "id": "mhc_overdrive",
+    "name": "MHC-I 精准识别",
+    "path": "巡猎·爆发",
+    "rarity": "gold",
+    "icon": "🎯",
+    "description": "我方全体暴击率 +15%，暴击伤害 +35%。",
+    "bio_note": "MHC-I 类分子高效呈递内源性异常抗原肽，显著提升 T 细胞靶向精准度。"
+  },
+  {
+    "id": "cytokine_resonance",
+    "name": "细胞因子共鸣",
+    "path": "智识·追击",
+    "rarity": "gold",
+    "icon": "⚡",
+    "description": "追加攻击与反击造成的伤害提高 45%。",
+    "bio_note": "IFN-γ 与 IL-2 等细胞因子形成正反馈环路，增强效应细胞联动协同杀伤。"
+  },
+  {
+    "id": "memory_atp",
+    "name": "记忆线粒体供能",
+    "path": "同谐·循环",
+    "rarity": "gold",
+    "icon": "🔋",
+    "description": "任意我方单位释放终结技时，立刻额外恢复 1 点 ATP 战技点。",
+    "bio_note": "记忆免疫细胞富含高储备线粒体呼吸能力，二次应答时能量代谢瞬间拉满。"
+  },
+  {
+    "id": "chemotaxis_surge",
+    "name": "趋化因子疾行",
+    "path": "同谐·极速",
+    "rarity": "purple",
+    "icon": "💨",
+    "description": "我方全体基础速度 +14%，且战斗开始时行动提前 20%。",
+    "bio_note": "趋化因子梯度引导免疫细胞沿血管壁快速滚动粘附并精准定向迁移至病灶。"
+  },
+  {
+    "id": "bio_barrier_plus",
+    "name": "高密度胞膜屏障",
+    "path": "存护·铁壁",
+    "rarity": "purple",
+    "icon": "🛡️",
+    "description": "我方施加的护盾量提高 35%，持有护盾时防御力额外 +20%。",
+    "bio_note": "强化黏膜与免疫屏障完整性，大幅降低病原体侵入带来的组织损伤。"
+  },
+  {
+    "id": "lysis_amp",
+    "name": "颗粒酶裂解增幅",
+    "path": "虚无·裂解",
+    "rarity": "purple",
+    "icon": "🧪",
+    "description": "我方施加的持续伤害（DoT）伤害提高 60%，且持续时间 +1 回合。",
+    "bio_note": "颗粒酶 B 激活半胱天冬酶级联通路，持续诱导靶细胞不可逆程序性凋亡。"
+  },
+  {
+    "id": "affinity_maturation",
+    "name": "抗体亲和力成熟",
+    "path": "丰饶·复苏",
+    "rarity": "purple",
+    "icon": "🧬",
+    "description": "我方治疗量 +30%，且每次受治疗单位额外回复 8 点能量。",
+    "bio_note": "B 细胞在生发中心经历体细胞高频突变与筛选，分泌结合力飙升的精英抗体。"
+  },
+  {
+    "id": "checkpoint_breaker",
+    "name": "检查点阻断剂",
+    "path": "开拓·破壁",
+    "rarity": "gold",
+    "icon": "🔓",
+    "description": "我方对弱点敌人的削韧效率 +30%，弱点击破推条效果额外 +15%。",
+    "bio_note": "PD-1/PD-L1 阻断抗体可解除肿瘤免疫刹车，重新释放 T 细胞杀伤潜能（2018 诺奖机理）。"
+  }
+]

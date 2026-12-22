@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>游戏测试工程师作品集 · 《免疫星轨 Immuno-Rail》v3.0</title>
+  <style>
+    :root {
+      --bg: #050a18;
+      --panel: rgba(13, 23, 44, 0.88);
+      --border: rgba(125, 211, 252, 0.22);
+      --gold: #fde047;
+      --cyan: #38bdf8;
+      --emerald: #34d399;
+      --rose: #fb7185;
+      --text: #eef4ff;
+      --muted: #93accf;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 18% 10%, rgba(56, 189, 248, 0.14), transparent 38%),
+        radial-gradient(circle at 82% 22%, rgba(168, 85, 247, 0.14), transparent 40%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    .wrap { max-width: 1100px; margin: 0 auto; padding: 28px 20px 64px; }
+    .hero {
+      position: relative;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid rgba(250, 204, 21, 0.42);
+      padding: 40px 34px;
+      background:
+        linear-gradient(125deg, rgba(6, 12, 28, 0.92), rgba(10, 20, 44, 0.82)),
+        url("./assets/images/bg_arena.png") center/cover no-repeat;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6);
+      margin-bottom: 28px;
+    }
+    .kicker {
+      display: inline-block;
+      font-size: 11px;
+      letter-spacing: 2.5px;
+      font-weight: 800;
+      color: var(--gold);
+      background: rgba(250, 204, 21, 0.14);
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      padding: 4px 14px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    h1 { font-size: clamp(28px, 4vw, 44px); font-weight: 900; letter-spacing: 1px; margin-bottom: 8px; }
+    h1 span { color: var(--cyan); font-weight: 500; font-size: 0.6em; margin-left: 8px; }
+    .lead { max-width: 780px; color: #cbd9f2; font-size: 14.5px; margin-bottom: 22px; }
+    .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 11px 22px; border-radius: 999px; font-weight: 800; font-size: 13.5px;
+      text-decoration: none; border: 1px solid var(--border); color: var(--text);
+      background: rgba(15, 28, 54, 0.85); transition: all 0.2s ease;
+    }
+    .btn:hover { transform: translateY(-2px); border-color: var(--cyan); }
+    .btn-gold {
+      background: linear-gradient(135deg, #fef08a, #f59e0b);
+      color: #081120; border-color: #fef08a;
+      box-shadow: 0 8px 28px rgba(245, 158, 11, 0.45);
+    }
+    .btn-cyan {
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      border-color: rgba(125, 211, 252, 0.65);
+    }
+    .hero-tip {
+      margin-top: 16px; font-size: 12px; color: var(--emerald);
+      background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(52, 211, 153, 0.35);
+      display: inline-block; padding: 6px 14px; border-radius: 10px;
+    }
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px; margin-bottom: 28px;
+    }
+    .kpi {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 14px; padding: 18px; text-align: center;
+    }
+    .kpi strong { display: block; font-size: 28px; color: var(--gold); margin-bottom: 4px; }
+    .kpi span { font-size: 12px; color: var(--muted); }
+    .section {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 16px; padding: 24px; margin-bottom: 22px;
+    }
+    .section h2 {
+      font-size: 19px; margin-bottom: 14px; display: flex; align-items: center; gap: 8px;
+      border-bottom: 1px solid var(--border); padding-bottom: 10px;
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .card {
+      background: rgba(8, 16, 32, 0.85); border: 1px solid var(--border);
+      border-radius: 12px; padding: 15px;
+    }
+    .card h3 { font-size: 14.5px; color: var(--cyan); margin-bottom: 6px; }
+    .card p, .card li { font-size: 12.8px; color: #cbd5e1; }
+    .card ul { padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+    .char-card { text-align: center; padding: 12px; }
+    .char-card img { width: 118px; height: 118px; object-fit: contain; margin-bottom: 6px; }
+    .char-card .role { font-size: 11px; color: var(--gold); margin-bottom: 4px; }
+    .bug-tag {
+      display: inline-block; font-size: 10.5px; font-weight: 800; padding: 2px 8px;
+      border-radius: 999px; margin-bottom: 6px;
+      background: rgba(244, 63, 94, 0.2); color: #fda4af; border: 1px solid rgba(251, 113, 133, 0.45);
+    }
+    .bug-tag.p1 { background: rgba(245, 158, 11, 0.2); color: #fde68a; border-color: rgba(250, 204, 21, 0.45); }
+    .dashboard-img {
+      width: 100%; border-radius: 12px; border: 1px solid var(--border);
+      display: block; margin: 12px 0;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 8px; }
+    th, td { border: 1px solid var(--border); padding: 9px 10px; text-align: left; }
+    th { background: rgba(56, 189, 248, 0.14); color: var(--cyan); }
+    footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 28px; }
+    @media (max-width: 820px) {
+      .kpi-grid, .grid-2, .grid-4 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="kicker">2028 届游戏测试工程师实习 · 个人游戏与 QA 工程作品集</div>
+      <h1>免疫星轨：最后的微光 <span>Immuno-Rail v3.0</span></h1>
+      <p class="lead">
+        一个先追求「好玩与完整叙事」、再将工业级游戏 QA 体系优雅深藏于 <strong>F2 内部开发者悬浮台</strong> 的星铁风 2.5D 回合制垂直切片。融合生物免疫学考据、三幕剧情战役、微循环星轨分支地图、高危蓄力破韧打断、以及前后端同源的 Python 自动化回归与 3,800 局蒙特卡洛数值压测体系。
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-gold" href="./index.html" target="_blank">🎮 立即在线试玩（网页秒开）</a>
+        <a class="btn btn-cyan" href="./reports/pytest_report.html" target="_blank">✅ 查看 27 项 Pytest 报告</a>
+        <a class="btn" href="./docs/ImmunoRail_TestCases_60.csv" download>📑 下载 60 条测试用例表 (CSV)</a>
+        <a class="btn" href="#hsr-plan">📘 《星穹铁道》产线测试方案</a>
+      </div>
+      <div class="hero-tip">
+        💡 面试官试玩提示：正常游玩 0 测试痕迹；随时按下键盘 <strong>F2</strong>（或点击战斗右上角 🧪 图标）可呼出内部 QA 工作台，体验 5 套边界预设、战报回放、FPS 性能折线与 Chaos 故障注入报警！
+      </div>
+    </section>
+
+    <!-- KPI Strip -->
+    <section class="kpi-grid">
+      <div class="kpi"><strong>27 / 27</strong><span>Pytest 自动化回归全绿 (0.13s)</span></div>
+      <div class="kpi"><strong>3,800 局</strong><span>三幕蒙特卡洛压测 · 0 崩溃 0 越界</span></div>
+      <div class="kpi"><strong>4 条闭环</strong><span>自测/Fuzz 真实捕获并修复缺陷</span></div>
+      <div class="kpi"><strong>100% 一致</strong><span>JS 前端 vs Python 后端战报验算</span></div>
+    </section>
+
+    <!-- Characters & Game Feel -->
+    <section class="section">
+      <h2>✦ 一、做好游戏，讲好故事：星铁级 2.5D 玩法与免疫学世界观</h2>
+      <div class="grid-4" style="margin-bottom:14px">
+        <div class="card char-card">
+          <img src="./assets/sprites/t_killer.png" alt="凛刃" />
+          <h3>凛刃 · CD8</h3>
+          <div class="role">巡猎主C · 杀伤性T细胞</div>
+          <p>胸腺阴性选择 5% 毕业执行官；疾冲多段连斩 + 细胞裂解 DoT。</p>
+        </div>
+        <div class="card char-card">
+          <img src="./assets/sprites/nk_cell.png" alt="绯咲" />
+          <h3>绯咲 · NK-09</h3>
+          <div class="role">智识副C · 自然杀伤细胞</div>
+          <p>专猎 MHC-I 伪装者；弱点击破/半血自动插队瞬步二连追击。</p>
+        </div>
+        <div class="card char-card">
+          <img src="./assets/sprites/macrophage.png" alt="磐盾" />
+          <h3>磐盾 · M1</h3>
+          <div class="role">存护盾辅 · 巨噬细胞</div>
+          <p>全队六边形护盾 + 我方受击立刻触发抗原呈递冲锋反击。</p>
+        </div>
+        <div class="card char-card">
+          <img src="./assets/sprites/b_plasma.png" alt="律音" />
+          <h3>律音 · IgG-IV</h3>
+          <div class="role">同谐丰饶 · 浆细胞</div>
+          <p>Y型抗体星琴拉条 50% + 群体治疗与净化减速/眩晕。</p>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h3>🎬 空间舞台与星铁操控手感</h3>
+          <ul>
+            <li>全屏 2.5D 透视星海战场 + 动态镜头推拉（过肩选招 / 近战冲刺聚焦 / 拔刀时间静止）</li>
+            <li>两段式选招：锁定准星 + 敌人头顶白色韧性条<strong>实时闪烁削韧预览 & BREAK 提示</strong></li>
+            <li>多段连斩新月刀光 + 贝塞尔追踪弦光 + Hit-Stop 顿帧 + 金色 TOTAL DAMAGE 跳字</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>⚔️ 战术博弈与开拓肉鸽循环</h3>
+          <ul>
+            <li><strong>高危蓄力破韧打断</strong>：Boss 蓄力杀招期间抢先破韧，瓦解大招并奖励 +1 战技点</li>
+            <li><strong>微循环星轨分支地图</strong>：战前秘技点选突袭 + 下丘脑体温奇遇二选一 + 受体光锥 + 9 种祝福</li>
+            <li><strong>逻辑/表现完全解耦</strong>：前端确定性计算事件流，既保障 60fps 演出，又保证 100% 可回放验算</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Stress Test Dashboard -->
+    <section class="section">
+      <h2>📊 二、自动化 QA 验证与 3,800 局蒙特卡洛压测看板</h2>
+      <p style="font-size:13px;color:var(--muted)">
+        借鉴生物实验<strong>「控制变量法」与「剂量-效应曲线 (Dose-Response Curve)」</strong>思想，通过共享同一套 <code>data/*.json</code> 配置表与 Mulberry32 确定性算法的 Python 无头仿真器，对三幕战役、4 种策略（含随机乱点 Fuzz）与敌方攻击力梯度完成 3,800 局全自动验证：
+      </p>
+      <img class="dashboard-img" src="./reports/stress_test_dashboard.png" alt="3800局蒙特卡洛QA压测看板" />
+    </section>
+
+    <!-- Real Bugs Caught -->
+    <section class="section">
+      <h2>🐛 三、实战中真实捕获并闭环修复的 4 项缺陷复盘</h2>
+      <div class="grid-2">
+        <div class="card">
+          <span class="bug-tag">BUG-001 · P0 配置与逻辑缺陷</span>
+          <h3>敌方攻击技能 target_type 语义歧义致反击失效</h3>
+          <p><strong>捕获途径</strong>：Pytest <code>test_15</code> 断言巨噬反击计数为 0。<br/>
+          <strong>根因</strong>：配表按玩家视角填成 <code>ally_single</code>，引擎按施法者相对视角解析，导致病原体攻击友军。<br/>
+          <strong>防回归</strong>：重构为 <code>opponent_*</code> 枚举，并在 <code>test_01</code> 导表静态校验中增加强制防呆断言。</p>
+        </div>
+        <div class="card">
+          <span class="bug-tag p1">BUG-004 · P1 状态机悬空指针</span>
+          <h3>Fuzz 压测 Seed 5024 捕获 DoT 致死瞬态僵尸滞留</h3>
+          <p><strong>捕获途径</strong>：跨三幕随机祝福 Fuzz 压测 <code>test_24</code> 触发不变量报警。<br/>
+          <strong>根因</strong>：回合初 DoT 击杀或被巨噬反杀后，调用不变量断言瞬间未将 <code>current_actor</code> 置空。<br/>
+          <strong>修复</strong>：双端在 DoT 致死分支及回合末立即清空行动者指针，3,800 局压测 0 异常。</p>
+        </div>
+        <div class="card">
+          <span class="bug-tag p1">BUG-002 · P1 数值平衡缺陷</span>
+          <h3>蒙特卡洛压测暴露随机乱点 100% 通关失衡</h3>
+          <p><strong>捕获途径</strong>：<code>run_stress_test.py</code> 初版压测发现乱点胜率 100%、巨噬反击仅 0.05 次。<br/>
+          <strong>调优</strong>：收敛群体眩晕概率（80%→45%）与护盾系数，阶梯化三幕数值并引入蓄力破韧打断机制。</p>
+        </div>
+        <div class="card">
+          <span class="bug-tag p1">BUG-003 · 自动化脚本 Flaky 排查</span>
+          <h3>敌方提速至 128 SPD 引发眩晕用例合法超车误报</h3>
+          <p><strong>根因</strong>：<code>10000/128=78.125 &lt; 79.0</code>，高速病毒按公式合法跨轮超车，暴露用例夹具隐式依赖配表数值。<br/>
+          <strong>规范沉淀</strong>：单元测试必须显式隔离前置 AV 状态，避免配表调优造成误报。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Transferable Value & HSR Test Plan -->
+    <section class="section" id="hsr-plan">
+      <h2>📘 四、产线对标：《崩坏：星穹铁道》核心战斗与模拟宇宙专项测试方案</h2>
+      <div class="grid-2" style="margin-bottom:14px">
+        <div class="card">
+          <h3>⏱️ 行动值 AV 变速与回合初时序边界</h3>
+          <ul>
+            <li>加速/减速 Buff 生效与过期按剩余路程实时重算 AV，极端减速防除零保护</li>
+            <li>多角色同归 AV=0 确定性决胜；回合初 DoT 致死严格跳过行动防“僵尸出手”</li>
+            <li>Boss 锁血转阶段溢伤清空、负面状态净化与二阶段演出打断容错</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>🌌 模拟宇宙组合爆炸与弱网/多端专项</h3>
+          <ul>
+            <li>高交互祝福标签采用「正交实验矩阵 + 无头引擎 Fuzz 随机扫雷」批量排查死锁</li>
+            <li>追击队列目标阵亡安全转火；冻结/纠缠/眩晕态严格屏蔽被动追击与反击</li>
+            <li>战斗中弱网断线重连幂等防连点、切后台恢复、移动端高频特效 FPS/内存监控</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3 style="font-size:15px;color:var(--gold);margin:14px 0 8px">🧬 生物科学 → 游戏质量保障（Game QA）核心能力迁移</h3>
+      <table>
+        <thead>
+          <tr><th>生物科学科研训练</th><th>游戏质量保障 (Game QA) 对应能力</th><th>本项目与《崩坏：星穹铁道》实战落地</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>多因素正交实验 & 对照组设计</td>
+            <td>正交实验法测试用例矩阵、多状态并发组合验证</td>
+            <td>护盾 × 击破易伤 × 暴击 × 眩晕控制正交组合；模拟宇宙祝福方程扫雷</td>
+          </tr>
+          <tr>
+            <td>剂量-效应曲线 (EC50/IC50) 灵敏度测定</td>
+            <td>数值平衡梯度压测、防数值雪崩临界点监控</td>
+            <td>敌方攻击力 0.70x~1.45x 单变量梯度曲线 + 三幕祝福回合提效量化对比</td>
+          </tr>
+          <tr>
+            <td>异常实验现象复现、控制变量归因与实验记录</td>
+            <td>偶现 Bug 复现、规范缺陷单与根因溯源</td>
+            <td>Mulberry32 确定性 Seed + Action Tape 录像回放 + Python 跨端一致性验算</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <footer>
+      《免疫星轨：最后的微光 Immuno-Rail》v3.0 · 2028 届游戏测试工程师求职作品集 · 源码与完整测试文档见 GitHub 仓库
+    </footer>
+  </div>
+</body>
+</html>

@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>米哈游 2028 届早鸟 · 游戏测试工程师实习简历（点击改字 · 一键导出 A4 PDF）</title>
+  <style>
+    :root {
+      --ink: #1e293b;
+      --muted: #475569;
+      --accent: #0f4c81;
+      --accent-soft: #eef5fc;
+      --line: #cbd5e1;
+      --placeholder-bg: #fef3c7;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+      background: #e2e8f0;
+      color: var(--ink);
+      padding: 68px 16px 40px;
+      display: flex;
+      justify-content: center;
+    }
+
+    /* Screen-only Editor Toolbar */
+    .editor-toolbar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+      font-size: 12.5px;
+    }
+    .toolbar-tip strong { color: #fde047; }
+    .toolbar-btns { display: flex; gap: 8px; }
+    .tb-btn {
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      background: #1e293b;
+      color: #fff;
+      padding: 6px 14px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tb-btn:hover { background: #334155; }
+    .tb-btn.primary { background: #0284c7; border-color: #38bdf8; }
+    .tb-btn.primary:hover { background: #0369a1; }
+
+    /* A4 Sheet */
+    .a4-page {
+      width: 210mm;
+      min-height: 297mm;
+      background: #ffffff;
+      padding: 13mm 15mm 12mm;
+      box-shadow: 0 12px 42px rgba(15, 23, 42, 0.18);
+      font-size: 9.6pt;
+      line-height: 1.48;
+    }
+
+    [contenteditable="true"] {
+      outline: none;
+      border-radius: 3px;
+      transition: background 0.15s;
+    }
+    [contenteditable="true"]:focus {
+      background: #e0f2fe !important;
+      box-shadow: 0 0 0 1.5px #0284c7;
+    }
+    .ph {
+      background: var(--placeholder-bg);
+      padding: 0 3px;
+      border-bottom: 1px dashed #d97706;
+    }
+    body.clean-mode .ph {
+      background: transparent !important;
+      border-bottom: none !important;
+      padding: 0;
+    }
+
+    /* Header */
+    .resume-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      border-bottom: 2.5px solid var(--accent);
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+    }
+    .name-row { display: flex; align-items: baseline; gap: 12px; }
+    .name { font-size: 20pt; font-weight: 900; color: #0f172a; letter-spacing: 1px; }
+    .target-role {
+      font-size: 10.5pt; font-weight: 800; color: var(--accent);
+      background: var(--accent-soft); padding: 2px 10px; border-radius: 4px;
+    }
+    .contact-line { margin-top: 5px; font-size: 9pt; color: var(--muted); display: flex; flex-wrap: wrap; gap: 10px; }
+    .links-box { text-align: right; font-size: 8.6pt; color: var(--accent); line-height: 1.55; }
+    .links-box strong { color: #0f172a; }
+
+    /* Sections */
+    .sec { margin-bottom: 9.5px; }
+    .sec-title {
+      font-size: 11pt;
+      font-weight: 900;
+      color: var(--accent);
+      border-left: 4px solid var(--accent);
+      padding-left: 8px;
+      background: linear-gradient(90deg, var(--accent-soft), transparent 65%);
+      padding-top: 2px;
+      padding-bottom: 2px;
+      margin-bottom: 6px;
+      letter-spacing: 0.5px;
+    }
+    .row-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 2.5px;
+    }
+    .row-head strong { font-size: 10pt; color: #0f172a; }
+    .row-head .sub { font-size: 9pt; color: var(--accent); font-weight: 700; margin-left: 8px; }
+    .row-head .date { font-size: 8.8pt; color: var(--muted); font-weight: 600; flex-shrink: 0; }
+    .meta-line { font-size: 9pt; color: var(--muted); margin-bottom: 4px; }
+
+    ul.bullets { padding-left: 16px; display: flex; flex-direction: column; gap: 3px; }
+    ul.bullets li { font-size: 9.2pt; color: #1e293b; text-align: justify; }
+    ul.bullets li strong { color: #0f172a; }
+
+    .item-block { margin-bottom: 7px; }
+    .item-block:last-child { margin-bottom: 0; }
+
+    .skills-grid { display: flex; flex-direction: column; gap: 3.5px; font-size: 9.2pt; }
+    .skills-grid div strong { color: #0f172a; }
+
+    .game-badges {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px 14px;
+      font-size: 9.1pt;
+    }
+    .game-badges div {
+      background: #f8fafc;
+      border-left: 3px solid var(--accent);
+      padding: 4px 8px;
+      border-radius: 0 4px 4px 0;
+    }
+
+    @page { size: A4; margin: 0; }
+    @media print {
+      body { background: #fff; padding: 0; }
+      .editor-toolbar { display: none !important; }
+      .a4-page { box-shadow: none; width: 210mm; min-height: 297mm; padding: 11mm 14mm 10mm; }
+      .ph { background: transparent !important; border-bottom: none !important; padding: 0; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Interactive Toolbar (Automatically hidden when exporting PDF) -->
+  <div class="editor-toolbar">
+    <div class="toolbar-tip">
+      ✍️ <strong>使用说明</strong>：直接点击下方黄色高亮占位文字替换为你的真实信息 → 点右侧按钮一键导出标准单页 A4 PDF（打印弹窗勾选「背景图形」、取消「页眉和页脚」）。
+    </div>
+    <div class="toolbar-btns">
+      <button class="tb-btn" id="btn-toggle-ph">✨ 预览纯净版</button>
+      <button class="tb-btn" id="btn-save-local">💾 暂存修改</button>
+      <button class="tb-btn primary" id="btn-print-pdf">🖨️ 一键导出 A4 PDF 简历</button>
+    </div>
+  </div>
+
+  <main class="a4-page" id="resume-page">
+    <!-- 1. Header -->
+    <header class="resume-header">
+      <div>
+        <div class="name-row">
+          <span class="name ph" contenteditable="true">[你的姓名]</span>
+          <span class="target-role" contenteditable="true">求职意向：游戏测试工程师实习生（2028届早鸟专项）</span>
+        </div>
+        <div class="contact-line">
+          <span contenteditable="true">📱 <span class="ph">138-XXXX-XXXX</span></span>
+          <span contenteditable="true">✉️ <span class="ph">your_email@xxx.com</span></span>
+          <span contenteditable="true">📍 意向城市：上海 / 可实习 <span class="ph">3–6个月（入职时间灵活）</span></span>
+        </div>
+      </div>
+      <div class="links-box">
+        <div contenteditable="true"><strong>在线游戏 Demo：</strong><span class="ph">https://你的用户名.github.io/immuno-rail-qa/</span></div>
+        <div contenteditable="true"><strong>QA 作品集主页：</strong><span class="ph">https://你的用户名.github.io/immuno-rail-qa/portfolio.html</span></div>
+      </div>
+    </header>
+
+    <!-- 2. Education -->
+    <section class="sec">
+      <div class="sec-title">教育背景</div>
+      <div class="row-head">
+        <div>
+          <strong class="ph" contenteditable="true">[你的大学名称]</strong>
+          <span class="sub" contenteditable="true">生物科学 · 本科（2028届）</span>
+        </div>
+        <span class="date" contenteditable="true">2024.09 – 2028.06</span>
+      </div>
+      <div class="meta-line" contenteditable="true">
+        核心相关课程：Python 程序设计基础、生物统计学、实验设计与数据分析、细胞与分子免疫学 ｜ GPA/排名：<span class="ph">[选填：如 3.7/4.0 或 前20%]</span>
+      </div>
+    </section>
+
+    <!-- 3. Core Game & QA Projects -->
+    <section class="sec">
+      <div class="sec-title">核心游戏与 QA 工程项目（重点）</div>
+
+      <div class="item-block">
+        <div class="row-head">
+          <div>
+            <strong contenteditable="true">《免疫星轨：最后的微光》星铁风 2.5D 回合制游戏 Demo & 工业级 QA 保障体系</strong>
+            <span class="sub" contenteditable="true">独立设计 & QA 负责人</span>
+          </div>
+          <span class="date" contenteditable="true">2026.12</span>
+        </div>
+        <ul class="bullets" contenteditable="true">
+          <li><strong>数据驱动回合制核心与玩法实现</strong>：结合生物免疫学机制独立设计三幕剧情战役、微循环星轨分支地图、战前秘技、受体光锥与 9 种肉鸽祝福；对标《崩坏：星穹铁道》落地<strong>行动值 AV 动态变速重算、ATP 战技点、韧性弱点击破、高危蓄力破韧打断、终结技插队与 FIFO 追击/反击队列</strong>，并实现逻辑层与 2.5D 表现层解耦。</li>
+          <li><strong>内嵌 F2 开发者 QA 工具链与跨端验算</strong>：在客户端内嵌隐藏式 <strong>QA DevOverlay</strong>（5 套边界场景预设、Mulberry32 确定性 Seed 复现、战报录制与一键回放、6 项运行时不变量守护、Chaos 故障注入演练与实时 FPS/内存 Profiler）；编写 Python 跨端验算工具（<code>verify_replay.py</code>），实现前端 JS 与后端 Python <strong>100% 数值一致校验</strong>。</li>
+          <li><strong>自动化回归、大规模压测与真实缺陷闭环</strong>：编写 <strong>60 条结构化测试用例（CSV/正交实验法）</strong>与 <strong>27 项 Pytest 自动化回归用例（0.13s 全绿）</strong>；搭建 Python 无头仿真器，类比生物「剂量-效应曲线」完成 <strong>3,800 局三幕多策略蒙特卡洛压测（0 崩溃 0 越界）</strong>。实战捕获并修复“敌方技能配表目标语义歧义致反击失效（补充导表静态防呆）”、“随机乱点 100% 通关平衡失衡”、“Fuzz Seed 5024 捕获 DoT 致死后 <code>current_actor</code> 悬空”等 <strong>4 项真实缺陷</strong>。</li>
+        </ul>
+      </div>
+
+      <div class="item-block">
+        <div class="row-head">
+          <div>
+            <strong contenteditable="true">《崩坏：星穹铁道》核心战斗与模拟宇宙系统专项测试方案设计</strong>
+            <span class="sub" contenteditable="true">个人深度产线对标作品</span>
+          </div>
+          <span class="date" contenteditable="true">2026.12</span>
+        </div>
+        <ul class="bullets" contenteditable="true">
+          <li><strong>复杂时序与边界用例拆解</strong>：针对星铁连续行动值（AV）变速、同 AV 归零插队、回合初 DoT 致死与复活/反击互斥、追击目标已阵亡转火保护、Boss 锁血转阶段溢伤清空等高频痛点，输出体系化专项测试清单。</li>
+          <li><strong>肉鸽组合爆炸与弱网/多端策略</strong>：提出「高交互标签正交矩阵 + 无头引擎 Fuzz 随机扫雷」测试方案应对模拟宇宙祝福方程组合爆炸；覆盖战斗中途弱网断线重连防连点、切后台打断演出恢复与移动端粒子掉帧监控。</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 4. Game Experience (Huge Advantage for miHoYo!) -->
+    <section class="sec">
+      <div class="sec-title">深度游戏经历与米哈游产品认知</div>
+      <div class="game-badges" contenteditable="true">
+        <div><strong>《崩坏：星穹铁道》</strong>：开服/资深玩家，开拓等级 <span class="ph">[XX级]</span>，混沌回忆/虚构叙事/末日幻影常态满星，深研行动值轴、追击队与模拟宇宙祝福机制。</div>
+        <div><strong>《原神》&《绝区零》</strong>：多端（PC/移动端）资深玩家，冒险等阶 <span class="ph">[XX级]</span> / 绳网 <span class="ph">[XX级]</span>，熟悉元素附着冷却（ICD）、失衡连携与动作帧判定。</div>
+        <div><strong>官方内测与合规反馈经验</strong>：曾获邀参与米哈游《星布谷地》《崩坏：因缘精灵》官方内测并提交多份有效体验/缺陷反馈（严格恪守 NDA 保密红线，仅就公开内容交流）。</div>
+        <div><strong>跨品类视野</strong>：涉猎肉鸽卡牌、动作 ARPG、生活模拟与自走棋等品类，习惯以“玩家体验 + 逻辑边界”双重视角拆解版本更新与异常复现。</div>
+      </div>
+    </section>
+
+    <!-- 5. Biology Lab Transferable Experience -->
+    <section class="sec">
+      <div class="sec-title">科研实验与跨专业可迁移经历</div>
+      <div class="row-head">
+        <div>
+          <strong contenteditable="true">生物科学专业实验与数据分析实践</strong>
+          <span class="sub" contenteditable="true">对照实验设计 · 异常溯源 · 严谨文档</span>
+        </div>
+        <span class="date" contenteditable="true">2024.09 – 至今</span>
+      </div>
+      <ul class="bullets" contenteditable="true">
+        <li><strong>严谨对照与正交思维迁移</strong>：在细胞/分子实验（<span class="ph">[可填入你做过的1个具体实验，如 PCR/流式/生信分析]</span>）中熟练运用控制变量法与多因素正交对照定位异常数据原因，直接迁移至游戏 QA 的边界用例构造与偶现 Bug 二分排查。</li>
+        <li><strong>量化分析与文档规范</strong>：具备扎实的实验记录、数据统计绘图（Python/Excel）与跨成员协作沟通习惯，能清晰编写高可复现性的缺陷追踪报告并与策划/程序高效对齐。</li>
+      </ul>
+    </section>
+
+    <!-- 6. Skills -->
+    <section class="sec" style="margin-bottom:0">
+      <div class="sec-title">专业技能与工具栈</div>
+      <div class="skills-grid" contenteditable="true">
+        <div><strong>测试理论与方法</strong>：熟练掌握等价类划分、边界值分析、状态迁移法、因果判定表、正交实验法及 Bug 生命周期管理；具备良好弱网、兼容与客户端基础性能排查意识。</div>
+        <div><strong>脚本与技术基础</strong>：掌握 <strong>Python</strong>（能够编写自动化回归用例 <code>pytest</code>、JSON 配表校验脚本、日志分析与 <code>matplotlib</code> 数值压测图表）；了解基础 <strong>SQL 查询</strong>、TCP/UDP 与 HTTP 网络常识、Chrome DevTools / Fiddler 基础抓包及 Git 版本控制。</div>
+        <div><strong>个人特质</strong>：热爱游戏、逻辑细密、自驱力强（零基础 2 周内独立主导落地完整游戏 Demo 与 27 项自动化测试闭环），抗压能力佳，期望长期深耕游戏质量保障与专项/自动化测试方向。</div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const DRAFT_KEY = "mihoyo_qa_resume_draft_v1";
+    const page = document.getElementById("resume-page");
+    const saved = localStorage.getItem(DRAFT_KEY);
+    if (saved) {
+      page.innerHTML = saved;
+    }
+
+    document.getElementById("btn-save-local").addEventListener("click", () => {
+      localStorage.setItem(DRAFT_KEY, page.innerHTML);
+      alert("已暂存修改到当前浏览器！下次打开会自动保留。");
+    });
+
+    document.getElementById("btn-toggle-ph").addEventListener("click", (e) => {
+      document.body.classList.toggle("clean-mode");
+      e.target.textContent = document.body.classList.contains("clean-mode")
+        ? "🖍️ 显示待填高亮"
+        : "✨ 预览纯净版";
+    });
+
+    document.getElementById("btn-print-pdf").addEventListener("click", () => {
+      localStorage.setItem(DRAFT_KEY, page.innerHTML);
+      document.body.classList.add("clean-mode");
+      window.print();
+    });
+  </script>
+</body>
+</html>
