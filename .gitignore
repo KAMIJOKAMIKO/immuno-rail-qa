@@ -3,3 +3,10 @@ __pycache__/
 *.pyc
 .pytest_cache/
 .DS_Store
+
+# Protect local personal resume artifacts & stray files from accidental public push
+Pages
+resume/*.docx
+resume/*.pdf
+resume/build_resume_docx.py
+reports/ci_pytest_report.html
