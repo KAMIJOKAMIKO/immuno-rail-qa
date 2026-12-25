@@ -1,0 +1,54 @@
+name: Immuno-Rail QA CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  qa-regression:
+    name: Pytest Regression & Cross-Engine Replay
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install QA dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run 32 Pytest QA regression cases
+        run: |
+          pytest qa/test_combat_cases.py -v --html=reports/ci_pytest_report.html --self-contained-html
+
+      - name: Verify JS/Python cross-engine deterministic replay
+        run: |
+          python qa/verify_replay.py reports/sample_replay.json
+
+      - name: Publish QA summary
+        if: always()
+        run: |
+          {
+            echo "## 🧪 Immuno-Rail Automated QA CI"
+            echo ""
+            echo "- **Pytest Suite**: \`qa/test_combat_cases.py\` (32 regression & integrity cases)"
+            echo "- **Cross-Engine Replay**: \`reports/sample_replay.json\` verified against \`qa/sim_engine.py\`"
+            echo "- **Live Demo**: https://kamijokamiko.github.io/immuno-rail-qa/"
+            echo "- **QA Portfolio**: https://kamijokamiko.github.io/immuno-rail-qa/portfolio.html"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload HTML Test Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: immuno-rail-pytest-report
+          path: reports/ci_pytest_report.html

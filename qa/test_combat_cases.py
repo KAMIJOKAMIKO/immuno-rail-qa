@@ -1,15 +1,20 @@
 """
-《免疫星轨 Immuno-Rail》v2.0 自动化 QA 回归套件 (Pytest · 24 项核心用例)
+《免疫星轨 Immuno-Rail》v3.0 自动化 QA 回归套件 (Pytest · 32 项核心用例)
 覆盖：
-- 配置表全量外键、关卡目录、祝福表与阵营防呆校验
-- Mulberry32 随机种子复现与战报指令流回放一致性
+- 配置表全量外键、静态资源文件、关卡目录、祝福/奇遇/光锥/秘技与阵营防呆校验
+- Mulberry32 随机种子复现与战报指令流前后端跨端回放一致性
 - 行动条 AV 排序、动态变速重算、极限防除零、拉条归零
 - 回合初 DoT 致死跳过、眩晕跳过、护盾吸收、过量治疗、弱点击破、追击/反击队列
 - 三幕主线战役全流程、9 种肉鸽祝福效果、Boss 两阶段转场与免疫记忆觉醒
 - QA Chaos 故障注入反证测试（证明不变量监控能 100% 捕获注入漏洞！）
+- 高危蓄力破韧打断、全量秘技/光锥装配回归与开拓航线连通性校验
 """
+from pathlib import Path
 import pytest
 from qa.sim_engine import SimCombatEngine, load_game_configs
+from qa.verify_replay import verify_replay_file
+
+ROOT = Path(__file__).resolve().parent.parent
 
 
 @pytest.fixture
@@ -449,4 +454,95 @@ def test_27_expedition_constellation_graph_reachability():
             check_paths(nxt)
 
     check_paths("node_1")
+
+
+# ==================== 8. 资源文件、奇遇奖励、全量秘技/光锥与跨端战报 CI 校验 ====================
+
+def test_28_asset_and_sprite_file_integrity():
+    """静态资源完整性校验：所有角色/敌人配置的 portrait 与 sprite 图片均实际存在且非空"""
+    cfg = load_game_configs()
+    asset_paths = {"./assets/images/bg_arena.png"}
+    for ally in cfg["units"]["allies"]:
+        asset_paths.add(ally["portrait"])
+        asset_paths.add(ally["sprite"])
+    for enemy in cfg["units"]["enemies"]:
+        asset_paths.add(enemy["portrait"])
+        asset_paths.add(enemy["sprite"])
+    for enemy in cfg["units"]["enemy_catalog"].values():
+        asset_paths.add(enemy["portrait"])
+        asset_paths.add(enemy["sprite"])
+
+    for rel in sorted(asset_paths):
+        full_path = (ROOT / rel).resolve()
+        assert full_path.exists() and full_path.stat().st_size > 0, f"缺失或空资源文件: {rel}"
+
+
+def test_29_expedition_events_light_cones_and_techniques_integrity():
+    """开拓航线外键防呆校验：奇遇奖励祝福、休息点祝福、秘技绑定角色与光锥推荐角色均合法"""
+    cfg = load_game_configs()
+    ally_ids = {a["id"] for a in cfg["units"]["allies"]}
+    blessing_ids = {b["id"] for b in cfg["blessings"]}
+    chapter_ids = {c["id"] for c in cfg["campaigns"]["chapters"]}
+    exp = cfg["expedition"]
+
+    assert len(exp["techniques"]) == len(ally_ids)
+    for tech in exp["techniques"]:
+        assert tech["ally_id"] in ally_ids, f"秘技 {tech['id']} 绑定了不存在的角色 {tech['ally_id']}"
+        assert tech["cost"] >= 1
+
+    assert len(exp["light_cones"]) == len(ally_ids)
+    for lc in exp["light_cones"]:
+        assert lc["recommended_for"] in ally_ids, f"光锥 {lc['id']} 指向不存在的角色"
+        stat_keys = ("atk_bonus_pct", "def_bonus_pct", "hp_bonus_pct", "crit_rate_bonus", "crit_dmg_bonus", "spd_bonus_flat")
+        assert any(lc.get(k, 0) > 0 for k in stat_keys), f"光锥 {lc['id']} 缺少正向属性加成"
+
+    for node in exp["nodes"]:
+        if "chapter_id" in node:
+            assert node["chapter_id"] in chapter_ids, f"节点 {node['id']} 引用了不存在的章节"
+        if "event" in node:
+            for choice in node["event"]["choices"]:
+                for bid in choice.get("grant_blessings", []):
+                    assert bid in blessing_ids, f"奇遇选项 {choice['id']} 引用了不存在的祝福 {bid}"
+        if "rest" in node and node["rest"].get("grant_blessing"):
+            assert node["rest"]["grant_blessing"] in blessing_ids
+
+
+def test_30_cross_engine_sample_replay_verification():
+    """跨端战报确定性 CI 回归：样例战报 reports/sample_replay.json 在 Python 端重演必须 100% 一致"""
+    replay_file = ROOT / "reports" / "sample_replay.json"
+    assert replay_file.exists(), "缺少样例战报 reports/sample_replay.json"
+    assert verify_replay_file(replay_file) is True
+
+
+def test_31_all_techniques_individually_safe_and_invariant_preserving():
+    """全量战前秘技逐一回归：4 项秘技单独激活均能 0 不变量违背完成完整对局"""
+    cfg = load_game_configs()
+    for tech in cfg["expedition"]["techniques"]:
+        eng = SimCombatEngine(configs=cfg, seed=20280901, chapter_id="act2", techniques=[tech["id"]])
+        res = eng.run_auto_battle(policy="smart")
+        assert res["invariants_ok"] is True, f"秘技 {tech['id']} 触发不变量异常: {res['violations']}"
+        assert res["status"] == "victory", f"秘技 {tech['id']} 异常导致标准策略失败"
+
+
+def test_32_all_light_cones_modify_stats_and_complete_battle():
+    """全量受体光锥逐一回归：装配后对应角色面板严格提升，且终局 Boss 战 0 越界通关"""
+    cfg = load_game_configs()
+    base = SimCombatEngine(configs=cfg, seed=20280902, chapter_id="act3")
+    for lc in cfg["expedition"]["light_cones"]:
+        uid = lc["recommended_for"]
+        boosted = SimCombatEngine(configs=cfg, seed=20280902, chapter_id="act3", light_cones={uid: lc["id"]})
+        bu = base.get_unit(uid)
+        lu = boosted.get_unit(uid)
+        improved = (
+            lu.base_atk > bu.base_atk
+            or lu.base_def > bu.base_def
+            or lu.max_hp > bu.max_hp
+            or lu.base_spd > bu.base_spd
+            or lu.crit_rate > bu.crit_rate
+            or lu.crit_dmg > bu.crit_dmg
+        )
+        assert improved, f"光锥 {lc['id']} 未对推荐角色 {uid} 产生属性提升"
+        res = boosted.run_auto_battle(policy="smart")
+        assert res["invariants_ok"] is True, f"光锥 {lc['id']} 触发不变量异常: {res['violations']}"
+
 
