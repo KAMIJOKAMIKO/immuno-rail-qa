@@ -36,6 +36,11 @@ def _imul32(a: int, b: int) -> int:
     return res - 0x100000000 if res & 0x80000000 else res
 
 
+def round_half_up(x: float) -> int:
+    """与前端 JS Math.round() 对齐的常规四舍五入（floor(x + 0.5)），规避 Python 内置 round() 银行家舍入在 .5 边界差 1 点的问题"""
+    return int(math.floor(x + 0.5))
+
+
 class SeededRNG:
     def __init__(self, seed: int = 20280101):
         self.initial_seed = (int(seed) & 0xFFFFFFFF) or 20280101
@@ -215,11 +220,11 @@ class SimCombatEngine:
             if lc_id and lc_id in lcs:
                 lc = lcs[lc_id]
                 if lc.get("atk_bonus_pct"):
-                    ally.base_atk = round(ally.base_atk * (1.0 + float(lc["atk_bonus_pct"])))
+                    ally.base_atk = round_half_up(ally.base_atk * (1.0 + float(lc["atk_bonus_pct"])))
                 if lc.get("def_bonus_pct"):
-                    ally.base_def = round(ally.base_def * (1.0 + float(lc["def_bonus_pct"])))
+                    ally.base_def = round_half_up(ally.base_def * (1.0 + float(lc["def_bonus_pct"])))
                 if lc.get("hp_bonus_pct"):
-                    ally.max_hp = int(round(ally.max_hp * (1.0 + float(lc["hp_bonus_pct"]))))
+                    ally.max_hp = round_half_up(ally.max_hp * (1.0 + float(lc["hp_bonus_pct"])))
                     ally.hp = ally.max_hp
                 if lc.get("spd_bonus_flat"):
                     ally.base_spd += float(lc["spd_bonus_flat"])
@@ -262,7 +267,7 @@ class SimCombatEngine:
                     self.advance_action(a, 0.18)
 
     def _build_unit(self, tpl: Dict[str, Any], team: str, slot: int) -> Unit:
-        max_hp = int(round(tpl["max_hp"] * (self.enemy_hp_mult if team == "enemy" else 1.0)))
+        max_hp = round_half_up(tpl["max_hp"] * (self.enemy_hp_mult if team == "enemy" else 1.0))
         base_atk = float(tpl["atk"] * (self.enemy_atk_mult if team == "enemy" else 1.0))
         unit = Unit(
             id=tpl["id"],
@@ -404,7 +409,7 @@ class SimCombatEngine:
         if not target.alive:
             return
         mult = 1.35 if (target.team == "ally" and self.has_blessing("bio_barrier_plus")) else 1.0
-        val = max(0, int(round(amount * mult)))
+        val = max(0, round_half_up(amount * mult))
         target.shield = max(target.shield, val)
         target.shield_duration = max(target.shield_duration, duration)
         self.metrics["total_shields"] += val
@@ -413,7 +418,7 @@ class SimCombatEngine:
         if not target.alive:
             return 0
         mult = 1.30 if (target.team == "ally" and self.has_blessing("affinity_maturation")) else 1.0
-        raw = max(0, int(round(amount * mult)))
+        raw = max(0, round_half_up(amount * mult))
         actual = min(target.max_hp - target.hp, raw)
         target.hp = min(target.max_hp, target.hp + raw)
         self.metrics["total_heals"] += actual
@@ -424,7 +429,7 @@ class SimCombatEngine:
     def add_energy(self, u: Unit, amount: int) -> None:
         if not u.alive or u.max_energy <= 0:
             return
-        u.energy = min(u.max_energy, max(0, int(round(u.energy + amount))))
+        u.energy = min(u.max_energy, max(0, round_half_up(u.energy + amount)))
 
     def get_timeline_order(self) -> List[Unit]:
         alive = [u for u in self.units if u.alive]
@@ -496,7 +501,7 @@ class SimCombatEngine:
             )
             dot_mult = 1.60 if (dot.source_team == "ally" and self.has_blessing("lysis_amp")) else 1.0
             raw = dot.source_atk * bdef["dot_atk_ratio"] * dot.stacks * def_mult * self.get_vuln_mult(actor) * dot_mult
-            dmg = max(1, int(round(raw)))
+            dmg = max(1, round_half_up(raw))
             self._apply_damage_raw(None, actor, dmg)
         return not actor.alive
 
@@ -680,7 +685,7 @@ class SimCombatEngine:
                 crit_mult = (caster.crit_dmg + bonus_crit_dmg) if is_crit else 1.0
                 final_dmg = max(
                     1,
-                    int(round(base_raw * def_mult * self.get_dmg_bonus(caster, skill.get("kind", "basic")) * self.get_vuln_mult(t) * crit_mult)),
+                    round_half_up(base_raw * def_mult * self.get_dmg_bonus(caster, skill.get("kind", "basic")) * self.get_vuln_mult(t) * crit_mult),
                 )
 
                 prev_ratio = t.hp / t.max_hp
@@ -693,7 +698,7 @@ class SimCombatEngine:
                 # Toughness & Break
                 t_dmg = int(skill.get("splash_toughness_dmg", 0) if is_splash else skill.get("toughness_dmg", 0))
                 if caster.team == "ally" and self.has_blessing("checkpoint_breaker"):
-                    t_dmg = int(round(t_dmg * 1.30))
+                    t_dmg = round_half_up(t_dmg * 1.30)
                 if (
                     t.alive
                     and t.team == "enemy"
@@ -713,15 +718,13 @@ class SimCombatEngine:
                         break_mult = (1.35 if self.has_blessing("complement_cascade") else 1.0) * (1.50 if was_charging else 1.0)
                         break_dmg = max(
                             1,
-                            int(
-                                round(
-                                    self.get_eff_atk(caster)
-                                    * self.constants["break_damage_multiplier"]
-                                    * break_mult
-                                    * (
-                                        self.constants["def_formula_constant"]
-                                        / (self.constants["def_formula_constant"] + self.get_eff_def(t))
-                                    )
+                            round_half_up(
+                                self.get_eff_atk(caster)
+                                * self.constants["break_damage_multiplier"]
+                                * break_mult
+                                * (
+                                    self.constants["def_formula_constant"]
+                                    / (self.constants["def_formula_constant"] + self.get_eff_def(t))
                                 )
                             ),
                         )

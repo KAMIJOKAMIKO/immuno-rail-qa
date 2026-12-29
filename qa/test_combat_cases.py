@@ -1,8 +1,9 @@
 """
-《免疫星轨 Immuno-Rail》v3.0 自动化 QA 回归套件 (Pytest · 32 项核心用例)
+《免疫星轨 Immuno-Rail》v3.0 自动化 QA 回归套件 (Pytest · 33 项核心用例)
 覆盖：
 - 配置表全量外键、静态资源文件、关卡目录、祝福/奇遇/光锥/秘技与阵营防呆校验
-- Mulberry32 随机种子复现与战报指令流前后端跨端回放一致性
+- Mulberry32 随机种子复现、round_half_up 舍入对齐与战报指令流前后端跨端回放一致性
+- 独立手算 Golden 数值基准用例（专防引擎实现与测试断言同源共错）
 - 行动条 AV 排序、动态变速重算、极限防除零、拉条归零
 - 回合初 DoT 致死跳过、眩晕跳过、护盾吸收、过量治疗、弱点击破、追击/反击队列
 - 三幕主线战役全流程、9 种肉鸽祝福效果、Boss 两阶段转场与免疫记忆觉醒
@@ -11,7 +12,7 @@
 """
 from pathlib import Path
 import pytest
-from qa.sim_engine import SimCombatEngine, load_game_configs
+from qa.sim_engine import SimCombatEngine, load_game_configs, round_half_up
 from qa.verify_replay import verify_replay_file
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -544,5 +545,76 @@ def test_32_all_light_cones_modify_stats_and_complete_battle():
         assert improved, f"光锥 {lc['id']} 未对推荐角色 {uid} 产生属性提升"
         res = boosted.run_auto_battle(policy="smart")
         assert res["invariants_ok"] is True, f"光锥 {lc['id']} 触发不变量异常: {res['violations']}"
+
+
+def test_33_golden_hand_calculated_damage_and_round_half_up():
+    """
+    独立手算 Golden 数值基准 & round_half_up 舍入对齐校验（专防实现与断言同源共错）：
+    1. 验证 round_half_up = floor(x + 0.5) 在 .5 边界与 JS Math.round() 一致（规避 Python 银行家舍入）：
+       构造 ATK=249、DEF=200（防御乘区 200/400 = 0.5），理论伤害 = 124.5；
+       Python 内置 round(124.5)==124，JS Math.round(124.5)==125，引擎必须输出 125。
+    2. 按第Ⅰ幕真实配置表独立手算 凛刃(t_killer: ATK=268, 暴伤=1.65) 攻击 刺突包膜病毒(virus_spike: DEF=135, 防御常数=200)：
+       防御乘区 = 200 / (200 + 135) = 200 / 335（268/335 恰好约分为 4/5）
+       - 普攻(1.00x) 不暴击: 268 * 1.00 * 200 / 335 = 160.0 -> 160
+       - 普攻(1.00x) 暴击:   160 * 1.65 = 264.0 -> 264
+       - 战技(2.15x) 不暴击: 160 * 2.15 = 344.0 -> 344
+       - 战技(2.15x) 暴击:   344 * 1.65 = 567.6 -> 568
+    """
+    # 1. 单元测试：规避 Python 银行家舍入（内置 round(2.5)==2，JS Math.round(2.5)==3）
+    assert round_half_up(0.5) == 1
+    assert round_half_up(2.5) == 3
+    assert round_half_up(124.5) == 125
+    assert round_half_up(567.6) == 568
+    assert round_half_up(567.499) == 567
+
+    # 2. 端到端 .5 银行家舍入边界校验：249 * 1.0 * (200 / (200 + 200)) = 124.5 -> 125
+    eng_half = SimCombatEngine(seed=20280101, chapter_id="act1")
+    tk_h = eng_half.get_unit("t_killer")
+    vs_h = eng_half.get_unit("virus_spike")
+    assert tk_h is not None and vs_h is not None
+    for u in eng_half.units:
+        u.av = 90.0
+    tk_h.av = 0.0
+    tk_h.base_atk = 249.0
+    tk_h.crit_rate = 0.0
+    vs_h.base_def = 200.0
+    eng_half.advance_to_next_actor()
+    hp_h0 = vs_h.hp
+    ok_h, msg_h = eng_half.execute_player_action("basic", vs_h.id)
+    assert ok_h, f".5 边界行动失败: {msg_h}"
+    assert hp_h0 - vs_h.hp == 125, f"银行家舍入未规避：理论 124.5 应得 125，实际={hp_h0 - vs_h.hp}"
+
+    # 3. 独立手算 Golden 期望伤害逐位比对（第Ⅰ幕真实面板，不依赖引擎内部公式反推）
+    cases = [
+        ("basic", 0.0, 160),
+        ("basic", 1.0, 264),
+        ("skill", 0.0, 344),
+        ("skill", 1.0, 568),
+    ]
+    for action_kind, forced_crit_rate, golden_expected_dmg in cases:
+        eng = SimCombatEngine(seed=20280101, chapter_id="act1")
+        tk = eng.get_unit("t_killer")
+        target = eng.get_unit("virus_spike")
+        assert tk is not None and target is not None
+        assert tk.base_atk == 268.0 and target.base_def == 135.0
+
+        for u in eng.units:
+            u.av = 90.0
+        tk.av = 0.0
+        tk.crit_rate = forced_crit_rate
+        eng.sp = 5
+        eng.advance_to_next_actor()
+        assert eng.current_actor is tk
+
+        hp_before = target.hp
+        ok, msg = eng.execute_player_action(action_kind, target.id)
+        assert ok, f"行动执行失败: {msg}"
+        actual_dmg = hp_before - target.hp
+        assert actual_dmg == golden_expected_dmg, (
+            f"Golden 基准不一致({action_kind}, crit={forced_crit_rate}): "
+            f"手算期望={golden_expected_dmg}, 实际={actual_dmg}"
+        )
+        assert eng.verify_invariants() is True
+
 
 
